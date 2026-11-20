@@ -23,6 +23,9 @@ abstract final class KeelRoutes {
   /// ID, on Android; on iOS it opens the native sign-in sheet instead.
   static const biometricSignIn = '/sign-in-biometric';
 
+  /// The notes ticked in Issued, side by side.
+  static const compare = '/compare';
+
   static String offering(String id) => '/offering/$id';
 
   static String note(String id) => '/note/$id';

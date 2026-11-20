@@ -26,8 +26,39 @@ class IssuedBloc extends Bloc<IssuedEvent, IssuedState> {
     on<IssuedFilterChanged>(
       (event, emit) => emit(state.copyWith(filter: event.filter)),
     );
+    // Opening a note beside the list puts the comparison away.
     on<IssuedNoteSelected>(
-      (event, emit) => emit(state.copyWith(selectedId: () => event.id)),
+      (event, emit) => emit(
+        state.copyWith(
+          selectedId: () => event.id,
+          comparing: event.id == null ? null : false,
+        ),
+      ),
+    );
+    on<IssuedCompareToggled>((event, emit) {
+      final compared = [...state.compared];
+      if (!compared.remove(event.id)) {
+        if (state.compareFull) return;
+        compared.add(event.id);
+      }
+      emit(
+        state.copyWith(
+          compared: compared,
+          comparing: state.comparing && compared.length >= 2,
+        ),
+      );
+    });
+    on<IssuedCompareCleared>(
+      (event, emit) =>
+          emit(state.copyWith(compared: const [], comparing: false)),
+    );
+    on<IssuedComparingShown>(
+      (event, emit) =>
+          emit(state.copyWith(comparing: event.shown && state.canCompare)),
+    );
+    on<IssuedDifferencesToggled>(
+      (event, emit) =>
+          emit(state.copyWith(differencesOnly: !state.differencesOnly)),
     );
     on<IssuedRowToggled>((event, emit) {
       final expanded = {...state.expanded};

@@ -9,6 +9,7 @@ import 'package:investnotes_app_sample1/app/keel_routes.dart';
 import 'package:investnotes_app_sample1/core/theme/keel_colors.dart';
 import 'package:investnotes_app_sample1/core/widgets/page_loader.dart';
 import 'package:investnotes_app_sample1/core/widgets/responsive_master_detail.dart';
+import 'package:investnotes_app_sample1/features/compare/view/compare_page.dart';
 import 'package:investnotes_app_sample1/features/home/view/home_page.dart';
 import 'package:investnotes_app_sample1/features/issued/widgets/issued_skeleton.dart';
 import 'package:investnotes_app_sample1/features/education/widgets/education_skeleton.dart';
@@ -30,7 +31,11 @@ import 'package:investnotes_app_sample1/features/shell/widgets/keel_drawer.dart'
 /// slides in from the left.
 class ShellPage extends StatefulWidget implements LocalisationConsumer {
   @override
-  List<String> get namespaces => const [Locales.shell, Locales.product];
+  List<String> get namespaces => const [
+    Locales.shell,
+    Locales.product,
+    Locales.issued,
+  ];
 
   const ShellPage({super.key});
 
@@ -44,14 +49,19 @@ class _ShellPageState extends State<ShellPage> {
   @override
   Widget build(BuildContext context) => LocalisedBuilder(
     consumer: widget,
-    builder: (context, locale) =>
-        _build(context, locale[0] as ShellLocale, locale[1] as ProductLocale),
+    builder: (context, locale) => _build(
+      context,
+      locale[0] as ShellLocale,
+      locale[1] as ProductLocale,
+      locale[2] as IssuedLocale,
+    ),
   );
 
   Widget _build(
     BuildContext context,
     ShellLocale shell,
     ProductLocale product,
+    IssuedLocale issued,
   ) {
     final signedIn = context.select<SessionBloc, bool>((b) => b.state.signedIn);
     return BlocListener<SessionBloc, SessionState>(
@@ -64,7 +74,7 @@ class _ShellPageState extends State<ShellPage> {
       },
       child: BlocBuilder<ShellBloc, ShellState>(
         builder: (context, state) =>
-            _frame(context, state, signedIn, shell, product),
+            _frame(context, state, signedIn, shell, product, issued),
       ),
     );
   }
@@ -75,6 +85,7 @@ class _ShellPageState extends State<ShellPage> {
     bool signedIn,
     ShellLocale shell,
     ProductLocale product,
+    IssuedLocale issued,
   ) {
     final tab = !signedIn && state.tab == ShellTab.myNotes
         ? ShellTab.home
@@ -87,6 +98,16 @@ class _ShellPageState extends State<ShellPage> {
       final detail = b.state.detail;
       if (tab != ShellTab.offerings || !split || detail == null) return null;
       return (detail.id, b.state.saved.contains(detail.id));
+    });
+    // The comparison beside the Issued list in a split window: its
+    // controls join the bar, as they sit in its own page's bar. Null while
+    // there is none; otherwise whether it keeps only the differences.
+    final comparing = context.select<IssuedBloc, bool?>((b) {
+      final s = b.state;
+      if (tab != ShellTab.issued || !split || !s.comparing || !s.canCompare) {
+        return null;
+      }
+      return s.differencesOnly;
     });
     return NativeScaffold(
       key: _scaffold,
@@ -120,6 +141,10 @@ class _ShellPageState extends State<ShellPage> {
               saved: beside.$2,
               product: product,
             ),
+          if (comparing != null) ...[
+            differencesAction(context, on: comparing, issued: issued),
+            compareCloseAction(context, issued: issued),
+          ],
         ],
       ),
       drawer: NativeDrawer.custom(

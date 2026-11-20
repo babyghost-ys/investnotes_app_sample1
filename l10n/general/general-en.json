@@ -70,6 +70,7 @@
     "filters": "Filters",
     "filtersOn": "Filters, {count} on",
     "showResults": "Show {count} results",
+    "applyFilters": "Apply filters",
     "loading": "Loading",
     "didntLoad": "Didn’t load",
     "openItem": "Open {name}",

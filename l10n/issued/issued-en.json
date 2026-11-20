@@ -4,7 +4,27 @@
     "periodYear": "1Y",
     "periodThreeYears": "3Y",
     "periodFiveYears": "5Y",
-    "periodCustom": "Custom"
+    "periodCustom": "Custom",
+    "compare": "Compare",
+    "compareOne": "Compare 1 item",
+    "compareMany": "Compare {count} items",
+    "rowReturn": "Return",
+    "rowType": "Type",
+    "rowUnderlying": "Underlying",
+    "rowParticipation": "Participation",
+    "rowCap": "Cap",
+    "rowProtection": "Protection",
+    "rowCoupon": "Coupon",
+    "rowPrice": "Price",
+    "rowStatus": "Status",
+    "rowIssued": "Issued",
+    "rowMatures": "Matures",
+    "rowTerm": "Term",
+    "rowCurrency": "Currency",
+    "rowRegion": "Region",
+    "rowAssetClass": "Asset class",
+    "rowFundserv": "FundSERV",
+    "none": "None"
   },
   "semantics": {
     "average": "Active notes average {value}",
@@ -21,6 +41,16 @@
     "typeAndCurrency": "Type and currency",
     "startDate": "Start date",
     "endDate": "End date",
-    "useDate": "Use this date"
+    "useDate": "Use this date",
+    "compareNote": "Compare {name}",
+    "compareNotes": "Compare {count} notes",
+    "compareNeedsMore": "Tick one more note to compare",
+    "compareClear": "Clear ticks",
+    "compareClose": "Close comparison",
+    "compareRemove": "Remove {name} from comparison",
+    "differencesOnly": "Show differences only",
+    "showAllLines": "Show every line",
+    "noDifferences": "No differences",
+    "notApplicable": "Not applicable"
   }
 }

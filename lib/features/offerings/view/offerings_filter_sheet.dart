@@ -128,9 +128,11 @@ class OfferingsFilterSheet extends StatelessWidget
   ) {
     final today = DateTime.now();
     final day = DateTime(today.year, today.month, today.day);
-    final last = offerings
-        .map((o) => o.closes)
-        .reduce((a, b) => a.isAfter(b) ? a : b);
+    // With nothing loaded there is no latest closing date to bound the
+    // picker by, so it reaches a year ahead.
+    final last = offerings.isEmpty
+        ? day.add(const Duration(days: 365))
+        : offerings.map((o) => o.closes).reduce((a, b) => a.isAfter(b) ? a : b);
     return Row(
       children: [
         Expanded(
@@ -191,7 +193,7 @@ class OfferingsFilterSheet extends StatelessWidget
       final count = f.apply(offerings.where((o) => o.type == type)).length;
       return FilterSheetLayout(
         scrolls: true,
-        resultCount: count,
+        resultCount: offerings.isEmpty ? null : count,
         onReset: f == const OfferingFilter()
             ? null
             : () => draft.add(const DraftReset()),

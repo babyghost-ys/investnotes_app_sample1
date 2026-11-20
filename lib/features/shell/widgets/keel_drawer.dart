@@ -30,11 +30,8 @@ class KeelDrawer extends StatelessWidget implements LocalisationConsumer {
   @override
   Widget build(BuildContext context) => LocalisedBuilder(
     consumer: this,
-    builder: (context, locale) => _build(
-      context,
-      locale[0] as ShellLocale,
-      locale[1] as SessionLocale,
-    ),
+    builder: (context, locale) =>
+        _build(context, locale[0] as ShellLocale, locale[1] as SessionLocale),
   );
 
   Widget _build(

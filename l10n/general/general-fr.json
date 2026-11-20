@@ -70,6 +70,7 @@
     "filters": "Filtres",
     "filtersOn": "Filtres, {count} actifs",
     "showResults": "Afficher {count} résultats",
+    "applyFilters": "Appliquer les filtres",
     "loading": "Chargement",
     "didntLoad": "Échec du chargement",
     "openItem": "Ouvrir {name}",

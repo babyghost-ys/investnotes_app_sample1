@@ -26,7 +26,10 @@ class FilterSheetLayout extends StatelessWidget
   });
 
   final List<Widget> groups;
-  final int resultCount;
+
+  /// How many results the filter gives; null when there is nothing loaded
+  /// to count, so the apply control stays usable and shows no figure.
+  final int? resultCount;
   final VoidCallback onApply;
 
   /// Null when nothing differs from the default.
@@ -88,24 +91,29 @@ class FilterSheetLayout extends StatelessWidget
       ],
     ];
 
+    final count = resultCount;
     final apply = Center(
       child: RoundIconButton(
         icon: CupertinoIcons.checkmark,
-        label: general.semantics.showResults(count: resultCount),
+        label: count == null
+            ? general.semantics.applyFilters
+            : general.semantics.showResults(count: count),
         foreground: CupertinoColors.white,
         background: KeelColors.azure.of(context),
         size: 54,
         iconSize: 22,
-        onPressed: resultCount == 0 ? null : onApply,
-        child: Text(
-          '$resultCount',
-          style: const TextStyle(
-            color: CupertinoColors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            fontFeatures: [FontFeature.tabularFigures()],
-          ),
-        ),
+        onPressed: count == 0 ? null : onApply,
+        child: count == null
+            ? null
+            : Text(
+                '$count',
+                style: const TextStyle(
+                  color: CupertinoColors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
       ),
     );
 

@@ -4,7 +4,27 @@
     "periodYear": "1 an",
     "periodThreeYears": "3 ans",
     "periodFiveYears": "5 ans",
-    "periodCustom": "Dates"
+    "periodCustom": "Dates",
+    "compare": "Comparer",
+    "compareOne": "Comparer 1 élément",
+    "compareMany": "Comparer {count} éléments",
+    "rowReturn": "Rendement",
+    "rowType": "Type",
+    "rowUnderlying": "Sous-jacent",
+    "rowParticipation": "Participation",
+    "rowCap": "Plafond",
+    "rowProtection": "Protection",
+    "rowCoupon": "Coupon",
+    "rowPrice": "Prix",
+    "rowStatus": "Statut",
+    "rowIssued": "Émission",
+    "rowMatures": "Échéance",
+    "rowTerm": "Durée",
+    "rowCurrency": "Devise",
+    "rowRegion": "Région",
+    "rowAssetClass": "Catégorie d’actif",
+    "rowFundserv": "FundSERV",
+    "none": "Aucun"
   },
   "semantics": {
     "average": "Moyenne des billets actifs {value}",
@@ -21,6 +41,16 @@
     "typeAndCurrency": "Type et devise",
     "startDate": "Date de début",
     "endDate": "Date de fin",
-    "useDate": "Utiliser cette date"
+    "useDate": "Utiliser cette date",
+    "compareNote": "Comparer {name}",
+    "compareNotes": "Comparer {count} billets",
+    "compareNeedsMore": "Cochez un autre billet à comparer",
+    "compareClear": "Tout décocher",
+    "compareClose": "Fermer la comparaison",
+    "compareRemove": "Retirer {name} de la comparaison",
+    "differencesOnly": "Afficher seulement les différences",
+    "showAllLines": "Afficher toutes les lignes",
+    "noDifferences": "Aucune différence",
+    "notApplicable": "Sans objet"
   }
 }

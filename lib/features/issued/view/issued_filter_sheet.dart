@@ -138,7 +138,7 @@ class IssuedFilterSheet extends StatelessWidget
         final draft = context.read<DraftBloc<IssuedFilter>>();
         final f = state.value;
         return FilterSheetLayout(
-          resultCount: f.apply(notes).length,
+          resultCount: notes.isEmpty ? null : f.apply(notes).length,
           onReset: f == const IssuedFilter()
               ? null
               : () => draft.add(const DraftReset()),

@@ -46,12 +46,92 @@ class IssuedLabels {
   /// Custom
   final String periodCustom;
 
+  /// Compare
+  final String compare;
+
+  /// Compare 1 item
+  final String compareOne;
+
+  /// Compare {count} items
+  final String _compareMany;
+
+  /// Return
+  final String rowReturn;
+
+  /// Type
+  final String rowType;
+
+  /// Underlying
+  final String rowUnderlying;
+
+  /// Participation
+  final String rowParticipation;
+
+  /// Cap
+  final String rowCap;
+
+  /// Protection
+  final String rowProtection;
+
+  /// Coupon
+  final String rowCoupon;
+
+  /// Price
+  final String rowPrice;
+
+  /// Status
+  final String rowStatus;
+
+  /// Issued
+  final String rowIssued;
+
+  /// Matures
+  final String rowMatures;
+
+  /// Term
+  final String rowTerm;
+
+  /// Currency
+  final String rowCurrency;
+
+  /// Region
+  final String rowRegion;
+
+  /// Asset class
+  final String rowAssetClass;
+
+  /// FundSERV
+  final String rowFundserv;
+
+  /// None
+  final String none;
+
   const IssuedLabels({
     required this.periodAll,
     required this.periodYear,
     required this.periodThreeYears,
     required this.periodFiveYears,
     required this.periodCustom,
+    required this.compare,
+    required this.compareOne,
+    required this._compareMany,
+    required this.rowReturn,
+    required this.rowType,
+    required this.rowUnderlying,
+    required this.rowParticipation,
+    required this.rowCap,
+    required this.rowProtection,
+    required this.rowCoupon,
+    required this.rowPrice,
+    required this.rowStatus,
+    required this.rowIssued,
+    required this.rowMatures,
+    required this.rowTerm,
+    required this.rowCurrency,
+    required this.rowRegion,
+    required this.rowAssetClass,
+    required this.rowFundserv,
+    required this.none,
   });
 
   factory IssuedLabels.fromJson(Map<String, Object?> json) => IssuedLabels(
@@ -60,6 +140,26 @@ class IssuedLabels {
     periodThreeYears: json['periodThreeYears'] as String,
     periodFiveYears: json['periodFiveYears'] as String,
     periodCustom: json['periodCustom'] as String,
+    compare: json['compare'] as String,
+    compareOne: json['compareOne'] as String,
+    compareMany: json['compareMany'] as String,
+    rowReturn: json['rowReturn'] as String,
+    rowType: json['rowType'] as String,
+    rowUnderlying: json['rowUnderlying'] as String,
+    rowParticipation: json['rowParticipation'] as String,
+    rowCap: json['rowCap'] as String,
+    rowProtection: json['rowProtection'] as String,
+    rowCoupon: json['rowCoupon'] as String,
+    rowPrice: json['rowPrice'] as String,
+    rowStatus: json['rowStatus'] as String,
+    rowIssued: json['rowIssued'] as String,
+    rowMatures: json['rowMatures'] as String,
+    rowTerm: json['rowTerm'] as String,
+    rowCurrency: json['rowCurrency'] as String,
+    rowRegion: json['rowRegion'] as String,
+    rowAssetClass: json['rowAssetClass'] as String,
+    rowFundserv: json['rowFundserv'] as String,
+    none: json['none'] as String,
   );
 
   Map<String, Object?> toJson() => {
@@ -68,7 +168,30 @@ class IssuedLabels {
     'periodThreeYears': periodThreeYears,
     'periodFiveYears': periodFiveYears,
     'periodCustom': periodCustom,
+    'compare': compare,
+    'compareOne': compareOne,
+    'compareMany': _compareMany,
+    'rowReturn': rowReturn,
+    'rowType': rowType,
+    'rowUnderlying': rowUnderlying,
+    'rowParticipation': rowParticipation,
+    'rowCap': rowCap,
+    'rowProtection': rowProtection,
+    'rowCoupon': rowCoupon,
+    'rowPrice': rowPrice,
+    'rowStatus': rowStatus,
+    'rowIssued': rowIssued,
+    'rowMatures': rowMatures,
+    'rowTerm': rowTerm,
+    'rowCurrency': rowCurrency,
+    'rowRegion': rowRegion,
+    'rowAssetClass': rowAssetClass,
+    'rowFundserv': rowFundserv,
+    'none': none,
   };
+
+  String compareMany({required Object count}) =>
+      LocaleText.fill(_compareMany, {'count': count});
 }
 
 class IssuedSemantics {
@@ -117,6 +240,36 @@ class IssuedSemantics {
   /// Use this date
   final String useDate;
 
+  /// Compare {name}
+  final String _compareNote;
+
+  /// Compare {count} notes
+  final String _compareNotes;
+
+  /// Tick one more note to compare
+  final String compareNeedsMore;
+
+  /// Clear ticks
+  final String compareClear;
+
+  /// Close comparison
+  final String compareClose;
+
+  /// Remove {name} from comparison
+  final String _compareRemove;
+
+  /// Show differences only
+  final String differencesOnly;
+
+  /// Show every line
+  final String showAllLines;
+
+  /// No differences
+  final String noDifferences;
+
+  /// Not applicable
+  final String notApplicable;
+
   const IssuedSemantics({
     required this._average,
     required this.status,
@@ -133,6 +286,16 @@ class IssuedSemantics {
     required this.startDate,
     required this.endDate,
     required this.useDate,
+    required this._compareNote,
+    required this._compareNotes,
+    required this.compareNeedsMore,
+    required this.compareClear,
+    required this.compareClose,
+    required this._compareRemove,
+    required this.differencesOnly,
+    required this.showAllLines,
+    required this.noDifferences,
+    required this.notApplicable,
   });
 
   factory IssuedSemantics.fromJson(Map<String, Object?> json) =>
@@ -152,6 +315,16 @@ class IssuedSemantics {
         startDate: json['startDate'] as String,
         endDate: json['endDate'] as String,
         useDate: json['useDate'] as String,
+        compareNote: json['compareNote'] as String,
+        compareNotes: json['compareNotes'] as String,
+        compareNeedsMore: json['compareNeedsMore'] as String,
+        compareClear: json['compareClear'] as String,
+        compareClose: json['compareClose'] as String,
+        compareRemove: json['compareRemove'] as String,
+        differencesOnly: json['differencesOnly'] as String,
+        showAllLines: json['showAllLines'] as String,
+        noDifferences: json['noDifferences'] as String,
+        notApplicable: json['notApplicable'] as String,
       );
 
   Map<String, Object?> toJson() => {
@@ -170,8 +343,27 @@ class IssuedSemantics {
     'startDate': startDate,
     'endDate': endDate,
     'useDate': useDate,
+    'compareNote': _compareNote,
+    'compareNotes': _compareNotes,
+    'compareNeedsMore': compareNeedsMore,
+    'compareClear': compareClear,
+    'compareClose': compareClose,
+    'compareRemove': _compareRemove,
+    'differencesOnly': differencesOnly,
+    'showAllLines': showAllLines,
+    'noDifferences': noDifferences,
+    'notApplicable': notApplicable,
   };
 
   String average({required Object value}) =>
       LocaleText.fill(_average, {'value': value});
+
+  String compareNote({required Object name}) =>
+      LocaleText.fill(_compareNote, {'name': name});
+
+  String compareNotes({required Object count}) =>
+      LocaleText.fill(_compareNotes, {'count': count});
+
+  String compareRemove({required Object name}) =>
+      LocaleText.fill(_compareRemove, {'name': name});
 }

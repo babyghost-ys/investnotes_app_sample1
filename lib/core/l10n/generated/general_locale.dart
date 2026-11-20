@@ -463,6 +463,9 @@ class GeneralSemantics {
   /// Show {count} results
   final String _showResults;
 
+  /// Apply filters
+  final String applyFilters;
+
   /// Loading
   final String loading;
 
@@ -528,6 +531,7 @@ class GeneralSemantics {
     required this.filters,
     required this._filtersOn,
     required this._showResults,
+    required this.applyFilters,
     required this.loading,
     required this.didntLoad,
     required this._openItem,
@@ -558,6 +562,7 @@ class GeneralSemantics {
         filters: json['filters'] as String,
         filtersOn: json['filtersOn'] as String,
         showResults: json['showResults'] as String,
+        applyFilters: json['applyFilters'] as String,
         loading: json['loading'] as String,
         didntLoad: json['didntLoad'] as String,
         openItem: json['openItem'] as String,
@@ -587,6 +592,7 @@ class GeneralSemantics {
     'filters': filters,
     'filtersOn': _filtersOn,
     'showResults': _showResults,
+    'applyFilters': applyFilters,
     'loading': loading,
     'didntLoad': didntLoad,
     'openItem': _openItem,

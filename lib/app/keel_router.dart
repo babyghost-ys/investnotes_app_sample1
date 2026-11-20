@@ -12,6 +12,7 @@ import 'package:investnotes_app_sample1/core/widgets/split_detail_page.dart';
 import 'package:investnotes_app_sample1/domain/models/article.dart';
 import 'package:investnotes_app_sample1/domain/models/explainer.dart';
 import 'package:investnotes_app_sample1/domain/models/note_enums.dart';
+import 'package:investnotes_app_sample1/features/compare/view/compare_page.dart';
 import 'package:investnotes_app_sample1/features/downloads/view/downloads_page.dart';
 import 'package:investnotes_app_sample1/features/finder/view/finder_page.dart';
 import 'package:investnotes_app_sample1/features/finder/view/finder_results_page.dart';
@@ -47,6 +48,25 @@ GoRouter keelRouter() => GoRouter(
           path: 'note/:id',
           pageBuilder: (context, state) =>
               _productPage(state, isOffering: false),
+        ),
+        GoRoute(
+          path: 'compare',
+          pageBuilder: (context, state) {
+            // Pushed on a single pane by Issued, which splits: the page
+            // hands over to that split when the window widens.
+            final opening = state.extra as CompareOpening?;
+            return NativePage<void>(
+              key: state.pageKey,
+              name: state.matchedLocation,
+              animated: !(opening?.inPlace ?? false),
+              child: opening == null
+                  ? const ComparePage()
+                  : SplitDetailPage(
+                      onSplit: opening.select,
+                      child: const ComparePage(),
+                    ),
+            );
+          },
         ),
         GoRoute(
           path: 'article/:id',
