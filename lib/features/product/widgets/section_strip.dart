@@ -67,6 +67,10 @@ class _SectionStripState extends State<SectionStrip> {
   Widget build(BuildContext context) => SizedBox(
     height: SectionStrip.height,
     child: ListView(
+      // Its own place in the page's storage: unnamed, it would take the
+      // page's, and open scrolled sideways by as far as the page was
+      // scrolled down.
+      key: const PageStorageKey('sections'),
       scrollDirection: Axis.horizontal,
       padding: EdgeInsets.fromLTRB(
         12 + widget.inset.left,

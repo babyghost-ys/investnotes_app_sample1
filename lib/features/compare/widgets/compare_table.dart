@@ -262,6 +262,10 @@ class _CompareTableState extends State<CompareTable> {
   /// the right edge (the Duo's bar strip) is part of what scrolls.
   Widget _across(ScrollController controller, double end, Widget child) =>
       SingleChildScrollView(
+        // Its own place in storage, apart from the table's way down.
+        key: PageStorageKey(
+          identical(controller, _headAcross) ? 'head' : 'body',
+        ),
         controller: controller,
         scrollDirection: Axis.horizontal,
         physics: const ClampingScrollPhysics(),
