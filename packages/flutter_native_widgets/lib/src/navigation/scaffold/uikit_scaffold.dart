@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import '../../devices/duo/system_vertical_bar.dart';
 import '../../style/sf_symbol.dart';
 import '../../devices/duo/duo_layout.dart';
+import '../../devices/duo/duo_strip.dart';
 import '../chrome/toolbar_chrome_scope.dart';
 import '../app_bar/native_app_bar_action.dart';
 import '../app_bar/native_navigation_scroll_controller.dart';
@@ -433,7 +434,27 @@ class _UiKitScaffoldState extends State<UiKitScaffold> {
 
     // The title and the own bar read the pose from the scope, so they agree
     // with the body inset above.
-    final scoped = DuoPoseScope(pose: pose, child: stackContent);
+    //
+    // On the Duo's folded cover the status clock hangs below the bar, in
+    // the strip, over the page colour: say how bright that is, so the clock
+    // reads on it. A page with a band of its own there answers instead.
+    final pageColor = CupertinoDynamicColor.resolve(
+      widget.backgroundColor ??
+          CupertinoTheme.of(context).scaffoldBackgroundColor,
+      context,
+    );
+    final scoped = DuoPoseScope(
+      pose: pose,
+      child: DuoStripContent.scaffold(
+        enabled: duoVerticalPose,
+        brightness: DuoStripContent.statusClockDepthOf(context) == null
+            ? null
+            : pageColor.computeLuminance() > 0.34
+            ? Brightness.light
+            : Brightness.dark,
+        child: stackContent,
+      ),
+    );
 
     return CupertinoPageScaffold(
       backgroundColor: widget.backgroundColor,

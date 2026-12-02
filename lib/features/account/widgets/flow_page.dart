@@ -2,7 +2,6 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 
 import 'package:investnotes_app_sample1/core/theme/keel_colors.dart';
-import 'package:investnotes_app_sample1/core/widgets/bar_strip.dart';
 
 /// The body of a sign-in flow page, under the page's own bar: an optional
 /// [header] such as the step tabs, then the content. On a wide screen, such
@@ -17,9 +16,7 @@ class FlowPage extends StatelessWidget {
   final Widget? header;
 
   @override
-  Widget build(BuildContext context) => BarStrip(child: _body(context));
-
-  Widget _body(BuildContext context) => Material(
+  Widget build(BuildContext context) => Material(
     type: MaterialType.transparency,
     child: ColoredBox(
       color: KeelColors.raised.of(context),

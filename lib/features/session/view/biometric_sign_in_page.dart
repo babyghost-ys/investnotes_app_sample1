@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:investnotes_app_sample1/core/l10n/generated/locales.dart';
 import 'package:investnotes_app_sample1/core/draft/draft_bloc.dart';
 import 'package:investnotes_app_sample1/core/theme/keel_colors.dart';
-import 'package:investnotes_app_sample1/core/widgets/bar_strip.dart';
 import 'package:investnotes_app_sample1/core/widgets/biometric_glyph.dart';
 import 'package:investnotes_app_sample1/core/widgets/keel_mark.dart';
 import 'package:investnotes_app_sample1/core/widgets/round_icon_button.dart';
@@ -84,93 +83,91 @@ class _BiometricSignInPageState extends State<BiometricSignInPage>
 
         final failed = state.value == _Check.failed;
 
-        return BarStrip(
-          child: Material(
-            type: MaterialType.transparency,
-            child: ColoredBox(
-              color: KeelColors.raised.of(context),
-              child: MediaQuery.removePadding(
-                context: context,
-                removeTop: true,
-                removeBottom: true,
-                child: LayoutBuilder(
-                  builder: (context, constraints) => SingleChildScrollView(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight,
-                      ),
-                      child: Column(
-                        children: [
-                          _Band(insets: insets, brand: session.labels.brand),
-                          const SizedBox(height: 40),
-                          // Whose account this signs in.
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              24 + insets.left,
-                              0,
-                              24 + insets.right,
-                              0,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  CupertinoIcons.person_crop_circle_fill,
-                                  color: muted,
-                                  size: 26,
-                                ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(
-                                    account.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: KeelColors.ink.of(context),
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: -0.3,
-                                    ),
+        return Material(
+          type: MaterialType.transparency,
+          child: ColoredBox(
+            color: KeelColors.raised.of(context),
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              removeBottom: true,
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: Column(
+                      children: [
+                        _Band(insets: insets, brand: session.labels.brand),
+                        const SizedBox(height: 40),
+                        // Whose account this signs in.
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            24 + insets.left,
+                            0,
+                            24 + insets.right,
+                            0,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                CupertinoIcons.person_crop_circle_fill,
+                                color: muted,
+                                size: 26,
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  account.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: KeelColors.ink.of(context),
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: -0.3,
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 36),
-                          AnimatedBuilder(
-                            animation: _shake,
-                            builder: (context, child) => Transform.translate(
-                              offset: Offset(
-                                math.sin(_shake.value * math.pi * 6) *
-                                    14 *
-                                    (1 - _shake.value),
-                                0,
                               ),
-                              child: child,
-                            ),
-                            child: _BiometricButton(
-                              account: account,
-                              session: session,
-                              failed: failed,
-                              color: azure,
-                              onPressed: state.value == _Check.checking
-                                  ? null
-                                  : signIn,
-                            ),
+                            ],
                           ),
-                          const SizedBox(height: 36),
-                          RoundIconButton(
-                            icon: CupertinoIcons.keyboard,
-                            label: session.semantics.withPassword,
-                            foreground: azure,
-                            background: KeelColors.mist.of(context),
-                            size: 56,
-                            iconSize: 24,
-                            onPressed: () => scope.pushPasswordSignIn(context),
+                        ),
+                        const SizedBox(height: 36),
+                        AnimatedBuilder(
+                          animation: _shake,
+                          builder: (context, child) => Transform.translate(
+                            offset: Offset(
+                              math.sin(_shake.value * math.pi * 6) *
+                                  14 *
+                                  (1 - _shake.value),
+                              0,
+                            ),
+                            child: child,
                           ),
-                          SizedBox(height: insets.bottom + 32),
-                        ],
-                      ),
+                          child: _BiometricButton(
+                            account: account,
+                            session: session,
+                            failed: failed,
+                            color: azure,
+                            onPressed: state.value == _Check.checking
+                                ? null
+                                : signIn,
+                          ),
+                        ),
+                        const SizedBox(height: 36),
+                        RoundIconButton(
+                          icon: CupertinoIcons.keyboard,
+                          label: session.semantics.withPassword,
+                          foreground: azure,
+                          background: KeelColors.mist.of(context),
+                          size: 56,
+                          iconSize: 24,
+                          onPressed: () => scope.pushPasswordSignIn(context),
+                        ),
+                        SizedBox(height: insets.bottom + 32),
+                      ],
                     ),
                   ),
                 ),

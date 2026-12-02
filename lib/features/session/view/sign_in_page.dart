@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:investnotes_app_sample1/core/l10n/generated/locales.dart';
 import 'package:investnotes_app_sample1/core/draft/draft_bloc.dart';
 import 'package:investnotes_app_sample1/core/theme/keel_colors.dart';
-import 'package:investnotes_app_sample1/core/widgets/bar_strip.dart';
 import 'package:investnotes_app_sample1/core/widgets/keel_field.dart';
 import 'package:investnotes_app_sample1/core/widgets/keel_mark.dart';
 import 'package:investnotes_app_sample1/core/widgets/round_icon_button.dart';
@@ -80,186 +79,177 @@ class _SignInPageState extends State<SignInPage> {
           child: Container(height: 1, color: KeelColors.hairline.of(context)),
         );
 
-        return BarStrip(
-          child: Material(
-            type: MaterialType.transparency,
-            child: ColoredBox(
-              color: KeelColors.raised.of(context),
-              child: MediaQuery.removePadding(
-                context: context,
-                removeTop: true,
-                removeBottom: true,
-                child: ListView(
-                  // Room for the keyboard, so the links below stay reachable.
-                  padding: EdgeInsets.only(
-                    bottom: insets.bottom + keyboard + 24,
-                  ),
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  children: [
-                    Align(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth: FlowPage.measure,
+        return Material(
+          type: MaterialType.transparency,
+          child: ColoredBox(
+            color: KeelColors.raised.of(context),
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              removeBottom: true,
+              child: ListView(
+                // Room for the keyboard, so the links below stay reachable.
+                padding: EdgeInsets.only(bottom: insets.bottom + keyboard + 24),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                children: [
+                  Align(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: FlowPage.measure,
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          24 + insets.left,
+                          insets.top + 36,
+                          24 + insets.right,
+                          0,
                         ),
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            24 + insets.left,
-                            insets.top + 36,
-                            24 + insets.right,
-                            0,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              // The brand on the page itself, as the mark
-                              // and name, nothing behind them.
-                              Semantics(
-                                header: true,
-                                label: session.labels.brand,
-                                excludeSemantics: true,
-                                child: Row(
-                                  children: [
-                                    KeelMark(
-                                      color: brand,
-                                      size: 52,
-                                      excludeFromSemantics: true,
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Text(
-                                      session.labels.brand,
-                                      style: TextStyle(
-                                        color: brand,
-                                        fontSize: 40,
-                                        height: 1,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: -1.2,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 36),
-                              KeelField(
-                                controller: _name,
-                                icon: CupertinoIcons.person,
-                                placeholder: session.labels.username,
-                                autofill: AutofillHints.username,
-                                onChanged: (v) => draft.change((
-                                  name: v,
-                                  password: form.password,
-                                  reveal: form.reveal,
-                                )),
-                              ),
-                              const SizedBox(height: 12),
-                              KeelField(
-                                focusNode: _passwordFocus,
-                                icon: CupertinoIcons.lock,
-                                placeholder: session.labels.password,
-                                obscure: !form.reveal,
-                                action: TextInputAction.go,
-                                autofill: AutofillHints.password,
-                                onSubmitted: (_) => submit(),
-                                onChanged: (v) => draft.change((
-                                  name: form.name,
-                                  password: v,
-                                  reveal: form.reveal,
-                                )),
-                                trailing: RoundIconButton(
-                                  icon: form.reveal
-                                      ? CupertinoIcons.eye_slash
-                                      : CupertinoIcons.eye,
-                                  label: form.reveal
-                                      ? session.semantics.hidePassword
-                                      : session.semantics.showPassword,
-                                  foreground: muted,
-                                  size: 40,
-                                  iconSize: 18,
-                                  onPressed: () => draft.change((
-                                    name: form.name,
-                                    password: form.password,
-                                    reveal: !form.reveal,
-                                  )),
-                                ),
-                              ),
-                              const SizedBox(height: 28),
-                              RoundIconButton(
-                                icon: CupertinoIcons.arrow_right,
-                                label: session.semantics.signIn,
-                                foreground: CupertinoColors.white,
-                                background: KeelColors.azure.of(context),
-                                size: 56,
-                                iconSize: 24,
-                                onPressed: ready ? submit : null,
-                              ),
-                              const SizedBox(height: 12),
-                              Wrap(
-                                alignment: WrapAlignment.center,
-                                spacing: 12,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // The brand on the page itself, as the mark
+                            // and name, nothing behind them.
+                            Semantics(
+                              header: true,
+                              label: session.labels.brand,
+                              excludeSemantics: true,
+                              child: Row(
                                 children: [
-                                  TextLink(
-                                    label: session.labels.forgotUsername,
-                                    color: ink,
-                                    onPressed: () => scope.push<void>(
-                                      context,
-                                      scope.findUsername,
-                                    ),
+                                  KeelMark(
+                                    color: brand,
+                                    size: 52,
+                                    excludeFromSemantics: true,
                                   ),
-                                  TextLink(
-                                    label: session.labels.forgotPassword,
-                                    color: ink,
-                                    onPressed: resetPassword,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 20),
-                              Row(
-                                children: [
-                                  hairline,
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                    ),
-                                    child: Text(
-                                      session.labels.or,
-                                      style: TextStyle(
-                                        color: muted,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ),
-                                  hairline,
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
+                                  const SizedBox(width: 12),
                                   Text(
-                                    session.labels.newToKeel,
+                                    session.labels.brand,
+                                    style: TextStyle(
+                                      color: brand,
+                                      fontSize: 40,
+                                      height: 1,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -1.2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 36),
+                            KeelField(
+                              controller: _name,
+                              icon: CupertinoIcons.person,
+                              placeholder: session.labels.username,
+                              autofill: AutofillHints.username,
+                              onChanged: (v) => draft.change((
+                                name: v,
+                                password: form.password,
+                                reveal: form.reveal,
+                              )),
+                            ),
+                            const SizedBox(height: 12),
+                            KeelField(
+                              focusNode: _passwordFocus,
+                              icon: CupertinoIcons.lock,
+                              placeholder: session.labels.password,
+                              obscure: !form.reveal,
+                              action: TextInputAction.go,
+                              autofill: AutofillHints.password,
+                              onSubmitted: (_) => submit(),
+                              onChanged: (v) => draft.change((
+                                name: form.name,
+                                password: v,
+                                reveal: form.reveal,
+                              )),
+                              trailing: RoundIconButton(
+                                icon: form.reveal
+                                    ? CupertinoIcons.eye_slash
+                                    : CupertinoIcons.eye,
+                                label: form.reveal
+                                    ? session.semantics.hidePassword
+                                    : session.semantics.showPassword,
+                                foreground: muted,
+                                size: 40,
+                                iconSize: 18,
+                                onPressed: () => draft.change((
+                                  name: form.name,
+                                  password: form.password,
+                                  reveal: !form.reveal,
+                                )),
+                              ),
+                            ),
+                            const SizedBox(height: 28),
+                            RoundIconButton(
+                              icon: CupertinoIcons.arrow_right,
+                              label: session.semantics.signIn,
+                              foreground: CupertinoColors.white,
+                              background: KeelColors.azure.of(context),
+                              size: 56,
+                              iconSize: 24,
+                              onPressed: ready ? submit : null,
+                            ),
+                            const SizedBox(height: 12),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 12,
+                              children: [
+                                TextLink(
+                                  label: session.labels.forgotUsername,
+                                  color: ink,
+                                  onPressed: () => scope.push<void>(
+                                    context,
+                                    scope.findUsername,
+                                  ),
+                                ),
+                                TextLink(
+                                  label: session.labels.forgotPassword,
+                                  color: ink,
+                                  onPressed: resetPassword,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            Row(
+                              children: [
+                                hairline,
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                  ),
+                                  child: Text(
+                                    session.labels.or,
                                     style: TextStyle(
                                       color: muted,
-                                      fontSize: 15,
+                                      fontSize: 14,
                                     ),
                                   ),
-                                  TextLink(
-                                    label: session.labels.register,
-                                    color: KeelColors.azure.of(context),
-                                    weight: FontWeight.w600,
-                                    onPressed: () => scope.push<void>(
-                                      context,
-                                      scope.register,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                                ),
+                                hairline,
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  session.labels.newToKeel,
+                                  style: TextStyle(color: muted, fontSize: 15),
+                                ),
+                                TextLink(
+                                  label: session.labels.register,
+                                  color: KeelColors.azure.of(context),
+                                  weight: FontWeight.w600,
+                                  onPressed: () =>
+                                      scope.push<void>(context, scope.register),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),

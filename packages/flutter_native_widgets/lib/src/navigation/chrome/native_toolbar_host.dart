@@ -1,4 +1,3 @@
-import '../../core/theme/native_theme.dart';
 import '../../core/native_style.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -46,7 +45,7 @@ class _NativeToolbarHostState extends State<NativeToolbarHost>
   final ToolbarRegistry _registry = ToolbarRegistry();
   late final ToolbarBlend _blend;
 
-  /// The pages drawing the Duo strip themselves, in place of the bar colour.
+  /// What the pages on screen draw under the Duo's status clock.
   final DuoStripClaims _stripClaims = DuoStripClaims();
 
   /// The system's vertical bar edge; null wherever the chrome is never drawn
@@ -77,12 +76,6 @@ class _NativeToolbarHostState extends State<NativeToolbarHost>
     _registry.dispose();
     _stripClaims.dispose();
     super.dispose();
-  }
-
-  /// The app's bar style where it asks for the Duo strip to be filled.
-  NativeBarStyle? _stripStyle(BuildContext context) {
-    final bar = NativeTheme.of(context).barStyle;
-    return bar.fillsDuoStrip && bar.color != null ? bar : null;
   }
 
   @override
@@ -122,13 +115,8 @@ class _NativeToolbarHostState extends State<NativeToolbarHost>
                 // Always present, so the toolbar after it keeps its position
                 // in the element tree as the pose changes.
                 Positioned.fill(
-                  child: DuoStripStatusStyle(
-                    claims: _stripClaims,
-                    child: _BarStrip(
-                      pose: pose,
-                      style: _stripStyle(context),
-                      claims: _stripClaims,
-                    ),
+                  child: IgnorePointer(
+                    child: DuoStripStatusStyle(claims: _stripClaims),
                   ),
                 ),
                 if (hostsToolbar)
@@ -169,64 +157,6 @@ class _BarInset extends StatelessWidget {
               viewPadding: pose.addStrip(mq.viewPadding),
             ),
       child: child,
-    );
-  }
-}
-
-/// Fills the strip the system reserves for the iPhone Duo vertical bar with
-/// the app's bar colour, so the bar reads as one band down that edge. A strip
-/// gradient starts where the title band ends, so the bar runs into it without
-/// a step; above that the strip keeps the bar colour. Below the title band
-/// the strip is left to a page that draws it itself ([DuoStripContent]),
-/// under the bar's shadow. Draws nothing without a pose or a style, and
-/// never takes a touch.
-class _BarStrip extends StatelessWidget {
-  const _BarStrip({
-    required this.pose,
-    required this.style,
-    required this.claims,
-  });
-
-  final DuoPose? pose;
-  final NativeBarStyle? style;
-  final DuoStripClaims claims;
-
-  @override
-  Widget build(BuildContext context) {
-    final pose = this.pose;
-    final style = this.style;
-    final color = style?.color;
-    if (pose == null || style == null || color == null) {
-      return const SizedBox.shrink();
-    }
-    return IgnorePointer(
-      child: Align(
-        alignment: pose.onLeft ? Alignment.centerLeft : Alignment.centerRight,
-        child: SizedBox(
-          width: pose.stripWidth,
-          height: double.infinity,
-          child: ValueListenableBuilder<DuoTitleBandMetrics?>(
-            valueListenable: SystemVerticalBar.titleBand,
-            builder: (context, _, _) => Column(
-              children: [
-                SizedBox(
-                  height: DuoTitleBand.of(context).contentTop,
-                  width: double.infinity,
-                  child: ColoredBox(color: color),
-                ),
-                Expanded(
-                  child: DuoStripFill(
-                    claims: claims,
-                    color: color,
-                    gradient: style.duoStripGradient,
-                    shadow: style.shadow,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

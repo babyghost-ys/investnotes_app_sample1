@@ -12,28 +12,16 @@ class NativeBarStyle {
     : color = null,
       foreground = null,
       shadow = false,
-      plainButtons = false,
-      fillsDuoStrip = false,
-      duoStripGradient = null;
+      plainButtons = false;
 
   /// A solid [color] bar with [foreground] title, back button and actions.
   /// [shadow] draws a subtle shadow below it; [plainButtons] removes the
   /// glass background behind its buttons on iOS 26+.
-  ///
-  /// On iPhone Duo the system reserves a strip at one edge of the window for
-  /// the vertical bar. [fillsDuoStrip] paints that strip with [color], so the
-  /// bar reads as one band from the top of the window down the strip. Pass
-  /// false to leave the strip in the page background. [duoStripGradient]
-  /// paints the strip below the title band with a gradient instead of
-  /// [color]; start a vertical one at [color] so it joins the bar without a
-  /// step.
   const NativeBarStyle.solid(
     Color this.color, {
     this.foreground,
     this.shadow = false,
     this.plainButtons = false,
-    this.fillsDuoStrip = true,
-    this.duoStripGradient,
     this.titleStyle,
   });
 
@@ -41,12 +29,6 @@ class NativeBarStyle {
   final Color? foreground;
   final bool shadow;
   final bool plainButtons;
-
-  /// Whether the iPhone Duo vertical bar strip is painted with [color].
-  final bool fillsDuoStrip;
-
-  /// Paints the iPhone Duo strip in place of [color] when [fillsDuoStrip].
-  final Gradient? duoStripGradient;
 
   /// The family, size and weight of every bar title, unless a bar sets its
   /// own: the native UIKit bars on iOS (a font from Flutter assets needs
@@ -61,20 +43,11 @@ class NativeBarStyle {
       foreground == other.foreground &&
       shadow == other.shadow &&
       plainButtons == other.plainButtons &&
-      fillsDuoStrip == other.fillsDuoStrip &&
-      duoStripGradient == other.duoStripGradient &&
       titleStyle == other.titleStyle;
 
   @override
-  int get hashCode => Object.hash(
-    color,
-    foreground,
-    shadow,
-    plainButtons,
-    fillsDuoStrip,
-    duoStripGradient,
-    titleStyle,
-  );
+  int get hashCode =>
+      Object.hash(color, foreground, shadow, plainButtons, titleStyle);
 }
 
 /// The app's look, set once on `NativeApp` and shared by every platform.

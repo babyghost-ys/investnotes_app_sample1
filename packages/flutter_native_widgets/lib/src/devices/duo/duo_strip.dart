@@ -5,37 +5,43 @@ import 'package:flutter/widgets.dart';
 import '../../navigation/navigator/native_navigator.dart';
 import 'duo_layout.dart';
 
-/// Which pages draw the iPhone Duo strip themselves, below the title band.
+/// What the pages on screen draw under the iPhone Duo's status clock, so
+/// the toolbar host can keep the clock legible.
 ///
-/// The toolbar host fills the strip with the app's bar colour unless a page
-/// on screen has taken it ([DuoStripContent]). The host repaints from this
-/// without rebuilding, so a page can take or hand back the strip while it
-/// builds and the change lands in the same frame.
+/// A scaffold says how bright its page is; a page that draws something of
+/// its own under the strip ([DuoStripContent]) says so in its place. The
+/// host repaints from this without rebuilding, so a page can change its
+/// answer while it builds and the change lands in the same frame.
 class DuoStripClaims extends ChangeNotifier {
-  final Map<Object, Brightness?> _claims = {};
+  final Map<Object, Brightness?> _pages = {};
+  final Map<Object, Brightness?> _scaffolds = {};
 
-  /// Whether a page draws the strip.
-  bool get claimed => _claims.isNotEmpty;
+  /// The status bar style for what lies under the clock; null leaves the
+  /// style alone.
+  SystemUiOverlayStyle? get overlayStyle {
+    final under = _pages.values.lastOrNull ?? _scaffolds.values.lastOrNull;
+    return switch (under) {
+      Brightness.dark => SystemUiOverlayStyle.light,
+      Brightness.light => SystemUiOverlayStyle.dark,
+      null => null,
+    };
+  }
 
-  /// The status bar style the page drawing the strip asks for, as the
-  /// brightness of what it draws there; null leaves the style alone.
-  SystemUiOverlayStyle? get overlayStyle => switch (_claims.values.lastOrNull) {
-    Brightness.dark => SystemUiOverlayStyle.light,
-    Brightness.light => SystemUiOverlayStyle.dark,
-    null => null,
-  };
-
-  /// Takes the strip for [owner], drawing something of [brightness] there.
-  void take(Object owner, Brightness? brightness) {
-    if (_claims.containsKey(owner) && _claims[owner] == brightness) return;
-    _claims[owner] = brightness;
+  /// Records that [owner] draws something of [brightness] under the clock:
+  /// a scaffold's page colour when [scaffold], a page's own band otherwise.
+  void take(Object owner, Brightness? brightness, {bool scaffold = false}) {
+    final claims = scaffold ? _scaffolds : _pages;
+    if (claims.containsKey(owner) && claims[owner] == brightness) return;
+    claims[owner] = brightness;
     notifyListeners();
   }
 
-  /// Hands the strip back.
+  /// Forgets [owner].
   void release(Object owner) {
-    if (!_claims.containsKey(owner)) return;
-    _claims.remove(owner);
+    final had = _pages.containsKey(owner) || _scaffolds.containsKey(owner);
+    if (!had) return;
+    _pages.remove(owner);
+    _scaffolds.remove(owner);
     notifyListeners();
   }
 }
@@ -54,27 +60,35 @@ class DuoStripScope extends InheritedWidget {
       claims != oldWidget.claims;
 }
 
-/// Lets a page draw the iPhone Duo strip itself, below the title band, in
-/// place of the app's bar colour: a band of the page runs on to the window's
-/// edge, under the status cluster and the vertical bar, and moves with the
-/// page as it scrolls.
+/// Tells the system what a page draws under the iPhone Duo's strip, where
+/// its body runs under the sides (`NativeScaffold.extendBodyBehindSides`):
+/// a band of the page carried on to the window's edge, under the status
+/// cluster and the vertical bar, moving with the page as it scrolls. The
+/// page keeps its content clear of the strip with [MediaQuery.padding], as
+/// it does for the camera housing of a phone on its side.
 ///
-/// The page's scaffold must run its body under the sides
-/// (`NativeScaffold.extendBodyBehindSides`); the page keeps its content
-/// clear of the strip with [MediaQuery.padding], as it does for the camera
-/// housing of a phone on its side.
-///
-/// The strip returns to the bar colour while [enabled] is false, and while
-/// another page is pushed over this one. [brightness] is the brightness of
-/// what lies under the status cluster now, so the clock stays legible:
-/// change it as the page scrolls. Null leaves the status bar style alone.
+/// [brightness] is the brightness of what lies under the status clock now,
+/// so the clock stays legible: change it as the page scrolls. Null leaves
+/// the style to the page's scaffold, as does [enabled] false, and another
+/// page pushed over this one.
 class DuoStripContent extends StatefulWidget {
   const DuoStripContent({
     super.key,
     this.enabled = true,
     this.brightness,
     required this.child,
-  });
+  }) : _scaffold = false;
+
+  /// A scaffold's own answer: the brightness of its page colour, which a
+  /// page's [DuoStripContent] replaces.
+  const DuoStripContent.scaffold({
+    super.key,
+    this.enabled = true,
+    this.brightness,
+    required this.child,
+  }) : _scaffold = true;
+
+  final bool _scaffold;
 
   final bool enabled;
   final Brightness? brightness;
@@ -132,7 +146,7 @@ class _DuoStripContentState extends State<DuoStripContent> {
 
   void _sync(Route<dynamic>? route) {
     if (widget.enabled && !hasNativePageAbove(route)) {
-      _claims?.take(this, widget.brightness);
+      _claims?.take(this, widget.brightness, scaffold: widget._scaffold);
     } else {
       _claims?.release(this);
     }
@@ -149,8 +163,9 @@ class _DuoStripContentState extends State<DuoStripContent> {
 }
 
 /// Keeps [child] out of the iPhone Duo strip, for a page under a scaffold
-/// whose body runs under the sides but which leaves the strip to the bar
-/// colour. Does nothing where bars stay horizontal.
+/// whose body runs under the sides but which draws nothing of its own
+/// there: the strip shows the scaffold's page colour. Does nothing where
+/// bars stay horizontal.
 ///
 /// Always the same widgets, whatever the pose, so a page keeps its state as
 /// the Duo folds and unfolds.
@@ -180,129 +195,9 @@ class DuoStripInset extends StatelessWidget {
   }
 }
 
-/// The strip below the title band: the bar's colour or gradient, or, while a
-/// page draws the strip, nothing but the bar's shadow across its top, so the
-/// bar's lower edge reads the same over the strip as over the page.
-class DuoStripFill extends LeafRenderObjectWidget {
-  const DuoStripFill({
-    super.key,
-    required this.claims,
-    required this.color,
-    required this.gradient,
-    required this.shadow,
-  });
-
-  final DuoStripClaims claims;
-  final Color color;
-  final Gradient? gradient;
-  final bool shadow;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderDuoStripFill(claims, color, gradient, shadow);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    covariant RenderObject renderObject,
-  ) {
-    (renderObject as _RenderDuoStripFill)
-      ..claims = claims
-      ..color = color
-      ..gradient = gradient
-      ..shadow = shadow;
-  }
-}
-
-class _RenderDuoStripFill extends RenderBox {
-  _RenderDuoStripFill(this._claims, this._color, this._gradient, this._shadow);
-
-  /// The fade UIKit draws below a bar with a shadow: six points, from a
-  /// tenth of black to clear (see `NativeBarAppearance.shadowImage`).
-  static const double _shadowHeight = 6;
-  static const Color _shadowColor = Color(0x1A000000);
-
-  DuoStripClaims _claims;
-  set claims(DuoStripClaims value) {
-    if (identical(value, _claims)) return;
-    if (attached) _claims.removeListener(markNeedsPaint);
-    _claims = value;
-    if (attached) _claims.addListener(markNeedsPaint);
-    markNeedsPaint();
-  }
-
-  Color _color;
-  set color(Color value) {
-    if (value == _color) return;
-    _color = value;
-    markNeedsPaint();
-  }
-
-  Gradient? _gradient;
-  set gradient(Gradient? value) {
-    if (value == _gradient) return;
-    _gradient = value;
-    markNeedsPaint();
-  }
-
-  bool _shadow;
-  set shadow(bool value) {
-    if (value == _shadow) return;
-    _shadow = value;
-    markNeedsPaint();
-  }
-
-  @override
-  void attach(PipelineOwner owner) {
-    super.attach(owner);
-    _claims.addListener(markNeedsPaint);
-  }
-
-  @override
-  void detach() {
-    _claims.removeListener(markNeedsPaint);
-    super.detach();
-  }
-
-  @override
-  bool get sizedByParent => true;
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
-
-  @override
-  bool hitTestSelf(Offset position) => false;
-
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    final rect = offset & size;
-    if (!_claims.claimed) {
-      final gradient = _gradient;
-      context.canvas.drawRect(
-        rect,
-        Paint()
-          ..color = _color
-          ..shader = gradient?.createShader(rect),
-      );
-      return;
-    }
-    if (!_shadow) return;
-    final fade = Rect.fromLTWH(rect.left, rect.top, rect.width, _shadowHeight);
-    context.canvas.drawRect(
-      fade,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [_shadowColor, Color(0x00000000)],
-        ).createShader(fade),
-    );
-  }
-}
-
-/// Sets the status bar style the page drawing the strip asks for, over
-/// every page below the toolbar host. The system reads the style from the
-/// top of the window, where a page under the title band has no say.
+/// Sets the status bar style for what lies under the Duo's status clock,
+/// over every page below the toolbar host. The system reads the style from
+/// the top of the window, where a page under the title band has no say.
 class DuoStripStatusStyle extends SingleChildRenderObjectWidget {
   const DuoStripStatusStyle({super.key, required this.claims, super.child});
 

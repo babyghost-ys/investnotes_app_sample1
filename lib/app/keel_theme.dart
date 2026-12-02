@@ -25,11 +25,6 @@ abstract final class KeelTheme {
       foreground: Colors.white,
       shadow: true,
       titleStyle: barTitle,
-      duoStripGradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [_tide, Color(0xFF2A62C4)],
-      ),
     ),
   );
 
@@ -41,11 +36,6 @@ abstract final class KeelTheme {
       foreground: Colors.white,
       shadow: true,
       titleStyle: barTitle,
-      duoStripGradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [_tideDark, Color(0xFF0B1A33)],
-      ),
     ),
   );
 }
