@@ -12,10 +12,20 @@ class FloorHero extends StatefulWidget implements LocalisationConsumer {
   @override
   List<String> get namespaces => const [Locales.home];
 
-  const FloorHero({super.key, required this.topInset, this.banner});
+  const FloorHero({
+    super.key,
+    required this.topInset,
+    this.sideInsets = EdgeInsets.zero,
+    this.banner,
+  });
 
   /// Space taken by the status and navigation bars above the band.
   final double topInset;
+
+  /// Space the system keeps at the band's sides (a camera housing, the
+  /// iPhone Duo's strip). The band's colour runs under it to the window's
+  /// edge; its words and its chart stay clear.
+  final EdgeInsets sideInsets;
 
   /// Shown above the headline, such as the account banner.
   final Widget? banner;
@@ -63,7 +73,12 @@ class _FloorHeroState extends State<FloorHero>
           colors: [tide, deep],
         ),
       ),
-      padding: EdgeInsets.fromLTRB(24, top + 18, 24, 28),
+      padding: EdgeInsets.fromLTRB(
+        24 + widget.sideInsets.left,
+        top + 18,
+        24 + widget.sideInsets.right,
+        28,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

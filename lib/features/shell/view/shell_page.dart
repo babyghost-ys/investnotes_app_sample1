@@ -216,23 +216,32 @@ class _ShellPageState extends State<ShellPage> {
         // and goes from the bar.
         // Home and Offerings show the offerings as they arrive, each in
         // its own way; the other tabs wait for their fetch.
-        children: const [
-          HomePage(),
-          PageLoader<MyNotesBloc, MyNotesState>(
-            skeleton: MyNotesSkeleton(),
-            load: requestHoldings,
-            child: MyNotesPage(),
+        //
+        // The Duo's strip is Home's to draw, as long as Home is the tab on
+        // screen; the other tabs keep out of it and leave it the bar's blue.
+        children: [
+          HomePage(onScreen: tab == ShellTab.home),
+          const DuoStripInset(
+            child: PageLoader<MyNotesBloc, MyNotesState>(
+              skeleton: MyNotesSkeleton(),
+              load: requestHoldings,
+              child: MyNotesPage(),
+            ),
           ),
-          OfferingsPage(),
-          PageLoader<IssuedBloc, IssuedState>(
-            skeleton: IssuedSkeleton(),
-            load: requestIssued,
-            child: IssuedPage(),
+          const DuoStripInset(child: OfferingsPage()),
+          const DuoStripInset(
+            child: PageLoader<IssuedBloc, IssuedState>(
+              skeleton: IssuedSkeleton(),
+              load: requestIssued,
+              child: IssuedPage(),
+            ),
           ),
-          PageLoader<EducationBloc, EducationState>(
-            skeleton: EducationSkeleton(),
-            load: requestEducation,
-            child: EducationPage(),
+          const DuoStripInset(
+            child: PageLoader<EducationBloc, EducationState>(
+              skeleton: EducationSkeleton(),
+              load: requestEducation,
+              child: EducationPage(),
+            ),
           ),
         ],
       ),

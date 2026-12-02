@@ -19,6 +19,7 @@ library;
 export 'src/core/platform_info.dart';
 export 'src/core/native_style.dart';
 export 'src/devices/duo/duo_layout.dart' show DuoPose, DuoPoseScope;
+export 'src/devices/duo/duo_strip.dart' show DuoStripContent, DuoStripInset;
 
 // Animation utilities
 export 'src/core/animation.dart';

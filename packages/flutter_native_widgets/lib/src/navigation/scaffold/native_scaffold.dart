@@ -177,6 +177,11 @@ class NativeScaffold extends StatefulWidget {
   /// full-bleed bands. The side insets then stay in [MediaQuery.padding]
   /// for the body to keep its text clear of. False keeps the body inside
   /// them. Elsewhere the body already runs edge to edge.
+  ///
+  /// On iPhone Duo the body then runs under the vertical bar's strip as
+  /// well. The strip keeps the bar colour over it unless a page takes the
+  /// strip with [DuoStripContent]; a page that leaves the strip alone stays
+  /// out of it with [DuoStripInset].
   final bool extendBodyBehindSides;
 
   /// Background colour of the page on every platform. Null keeps the

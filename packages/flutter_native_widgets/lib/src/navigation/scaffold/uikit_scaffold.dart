@@ -324,6 +324,10 @@ class _UiKitScaffoldState extends State<UiKitScaffold> {
         : barOnLeft
         ? mq.padding.left
         : mq.padding.right;
+    // A body that runs under the sides runs under the strip too: the inset
+    // stays in `padding` for the page to apply, so a page can carry a band
+    // of its own on to the window's edge (see DuoStripContent).
+    final bodyInset = widget.bodyPlacement.underSides ? 0.0 : trailingInset;
     // UIKit supplies the bar's size; the layout passes its occupied height
     // into the body's safe area without changing the scrolling viewport.
     bodyContent = UiKitBottomBarLayout(
@@ -360,15 +364,15 @@ class _UiKitScaffoldState extends State<UiKitScaffold> {
           : kToolbarContentHeight;
       bodyContent = Padding(
         padding: EdgeInsets.only(
-          left: barOnLeft ? trailingInset : 0,
-          right: barOnLeft ? 0 : trailingInset,
+          left: barOnLeft ? bodyInset : 0,
+          right: barOnLeft ? 0 : bodyInset,
         ),
         child: MediaQuery(
           data: mq.copyWith(
             padding: mq.padding.copyWith(
               top: mq.padding.top + topInset,
-              left: mq.padding.left - (barOnLeft ? trailingInset : 0),
-              right: mq.padding.right - (barOnLeft ? 0 : trailingInset),
+              left: mq.padding.left - (barOnLeft ? bodyInset : 0),
+              right: mq.padding.right - (barOnLeft ? 0 : bodyInset),
             ),
             viewPadding: mq.viewPadding.copyWith(
               top: mq.viewPadding.top + topInset,
