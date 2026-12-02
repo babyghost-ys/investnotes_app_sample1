@@ -24,7 +24,6 @@ abstract final class KeelTheme {
       _tide,
       foreground: Colors.white,
       shadow: true,
-      plainButtons: true,
       titleStyle: barTitle,
       duoStripGradient: LinearGradient(
         begin: Alignment.topCenter,
@@ -41,7 +40,6 @@ abstract final class KeelTheme {
       _tideDark,
       foreground: Colors.white,
       shadow: true,
-      plainButtons: true,
       titleStyle: barTitle,
       duoStripGradient: LinearGradient(
         begin: Alignment.topCenter,

@@ -886,6 +886,7 @@ final class SheetNavigationController: UINavigationController,
     UINavigationControllerDelegate, UIGestureRecognizerDelegate {
     private let content: FlutterViewController
     private var plainButtons = false
+    private var solidBar = false
     private var foreground: UIColor?
     private var popCompletion: (() -> Void)?
     /// Sends a call to the sheet's isolate.
@@ -936,6 +937,7 @@ final class SheetNavigationController: UINavigationController,
                    titleStyle: [String: Any]? = nil) {
         self.plainButtons = plainButtons
         self.foreground = foreground
+        solidBar = color != nil
         if let style = NativeBarAppearance.make(color: color, darkColor: darkColor, shadow: shadow,
                                                 foreground: foreground,
                                                 titleStyle: titleStyle) {
@@ -944,7 +946,11 @@ final class SheetNavigationController: UINavigationController,
             navigationBar.compactAppearance = style
             navigationBar.compactScrollEdgeAppearance = style
         }
-        navigationBar.tintColor = foreground
+        // Glass follows light and dark mode, not the bar's colour: symbols on
+        // it take label contrast, and the foreground stays on the title.
+        var glass = false
+        if #available(iOS 26.0, *) { glass = solidBar && !plainButtons }
+        navigationBar.tintColor = glass ? .label : foreground
         topBackdrop.backgroundColor = color.map { UIColor.adaptive($0, dark: darkColor) }
     }
 
@@ -1096,7 +1102,9 @@ final class SheetNavigationController: UINavigationController,
                 if #available(iOS 26.0, *) {
                     item.hidesSharedBackground = plainButtons && !vertical
                 }
-                item.tintColor = plainButtons && vertical ? .label : foreground
+                var glass = false
+                if #available(iOS 26.0, *) { glass = solidBar && (!plainButtons || vertical) }
+                item.tintColor = glass || (plainButtons && vertical) ? .label : foreground
             }
         }
     }

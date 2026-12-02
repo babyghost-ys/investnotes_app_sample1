@@ -47,6 +47,7 @@ class iOS26ToolbarPlatformView: NSObject, FlutterPlatformView, NativeNavigationP
     private let channel: FlutterMethodChannel
     private var configuredTint: UIColor?
     private var hidesButtonBackground = false
+    private var barColor: Int?
     private var usesLargeTitle = false
     /// What VoiceOver says for the title in place of its text; nil reads
     /// the title as shown.
@@ -74,7 +75,15 @@ class iOS26ToolbarPlatformView: NSObject, FlutterPlatformView, NativeNavigationP
     var nativeNeedsBack: Bool { leadingText == "" }
     var nativeScrollOffset: CGFloat { scrollOffset }
     var nativeDark: Bool { isDark }
-    var nativeTint: UIColor? { configuredTint }
+    var nativeTint: UIColor? { glassOnSolidBar ? .label : configuredTint }
+
+    /// Whether the bar's buttons sit on the system's glass over a solid bar.
+    /// Glass follows light and dark mode, not the bar's colour, so its symbols
+    /// take label contrast; the bar's own foreground stays on the title.
+    private var glassOnSolidBar: Bool {
+        guard #available(iOS 26.0, *), barColor != nil else { return false }
+        return !hidesButtonBackground || verticalNavigation
+    }
 
     init(frame: CGRect, viewIdentifier viewId: Int64, arguments args: Any?, binaryMessenger messenger: FlutterBinaryMessenger) {
         containerView = ToolbarContainerView(frame: frame)
@@ -148,9 +157,10 @@ class iOS26ToolbarPlatformView: NSObject, FlutterPlatformView, NativeNavigationP
     }
 
     private func configureNavigationAppearance(_ params: [String: Any]) {
+        barColor = (params["navigationBarColor"] as? NSNumber)?.intValue
         NativeBarAppearance.apply(
             NativeBarAppearance.make(
-                color: (params["navigationBarColor"] as? NSNumber)?.intValue,
+                color: barColor,
                 shadow: params["navigationBarShadow"] as? Bool == true,
                 foreground: configuredTint,
                 titleStyle: params["titleStyle"] as? [String: Any]),
@@ -164,11 +174,13 @@ class iOS26ToolbarPlatformView: NSObject, FlutterPlatformView, NativeNavigationP
             }
         }
         // Duo places the bar's controls in the side rail, outside the coloured
-        // title bar. Use system label contrast on that page-coloured surface.
-        if hidesButtonBackground && verticalNavigation {
-            for item in (navigationItem.leftBarButtonItems ?? []) + (navigationItem.rightBarButtonItems ?? []) {
-                item.tintColor = .label
-            }
+        // title bar. Use system label contrast on that page-coloured surface,
+        // and on glass over a solid bar.
+        let label = glassOnSolidBar || (hidesButtonBackground && verticalNavigation)
+        guard label || configuredTint != nil else { return }
+        for item in (navigationItem.leftBarButtonItems ?? []) + (navigationItem.rightBarButtonItems ?? [])
+        where !perActionTintTags.contains(item.tag) {
+            item.tintColor = label ? .label : configuredTint
         }
     }
 
