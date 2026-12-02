@@ -94,10 +94,14 @@ class OfferingsPage extends StatelessWidget implements LocalisationConsumer {
               child: ProductScope(id: detail.id, child: const ProductLoader()),
             ),
       opened: detail != null && detail.id == state.selectedId,
-      // Folded with an offering open: it carries on as its own page.
+      // Folded with an offering beside the list: it carries on as its own
+      // page, chosen first so its row stays marked until the person is back.
       onCollapse: detail == null
           ? null
-          : () => _open(context, detail, inPlace: true),
+          : () {
+              context.read<OfferingsBloc>().add(OfferingSelected(detail.id));
+              _open(context, detail, inPlace: true);
+            },
     );
   }
 

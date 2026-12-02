@@ -264,6 +264,12 @@ class NativeScaffoldState extends State<NativeScaffold> {
   GlobalKey<ScaffoldState> get _scaffoldKey =>
       widget.scaffoldKey ?? _ownScaffoldKey;
 
+  /// Carries the body across a change of what is wrapped around it (a
+  /// scroll link, the wait for UIKit's first inset), which differs between
+  /// poses of an iPhone Duo: the pages keep their state through a fold
+  /// instead of being built again.
+  final GlobalKey _bodyKey = GlobalKey();
+
   /// An [NativeDrawer] on iOS opens as a native panel instead of a
   /// Material drawer.
   NativeDrawer? get _nativeDrawer {

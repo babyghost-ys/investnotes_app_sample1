@@ -18,12 +18,15 @@ extension _UiKitScaffold on NativeScaffoldState {
       extendBehindBottom: widget.extendBody,
       extendBehindSides: widget.extendBodyBehindSides,
     );
-    Widget body = _MaterialAncestor(
-      child:
-          (placement.underTop || placement.underBottom
-              ? BodyPlacement.withInsetSlivers(widget.body)
-              : widget.body) ??
-          const SizedBox.shrink(),
+    Widget body = KeyedSubtree(
+      key: _bodyKey,
+      child: _MaterialAncestor(
+        child:
+            (placement.underTop || placement.underBottom
+                ? BodyPlacement.withInsetSlivers(widget.body)
+                : widget.body) ??
+            const SizedBox.shrink(),
+      ),
     );
     final chrome = ToolbarChromeScope.maybeOf(context);
     final navigation = _pageScrollLink;

@@ -17,16 +17,18 @@ import 'package:investnotes_app_sample1/core/widgets/detail_storage.dart';
 /// tab bar hidden, the native slide and swipe-back.
 ///
 /// The open item stays on screen as the window changes, with no slide:
-/// a split that collapses (a Duo folding) with an item open beside the list
-/// hands it to its own page, pushed in place over the list ([onCollapse]),
-/// so Back slides to the list; an item's page in front when the window
-/// splits again (a Duo unfolding) hands it back beside the list
-/// (`SplitDetailPage`). Either way the item keeps its place: what it saves
+/// a split that collapses (a Duo folding) with an item on screen beside the
+/// list, chosen or shown first, hands it to its own page, pushed in place
+/// over the list ([onCollapse]), so Back slides to the list; an item's page
+/// in front when the window splits again (a Duo unfolding) hands it back
+/// beside the list (`SplitDetailPage`). Either way the item keeps its place: what it saves
 /// in [PageStorage] goes with it ([DetailStorage], named by the item's key).
 ///
 /// A split that collapses out of view (its tab behind another, its page
-/// under another) hands the item over once it is in view again, so the list
-/// never comes back with a row marked open and nothing open.
+/// under another) hands over only an item the person opened, once it is in
+/// view again, so the list never comes back with a row marked open and
+/// nothing open; an item it merely showed first stays behind, and the
+/// person comes back to the list.
 class ResponsiveMasterDetail extends StatefulWidget {
   const ResponsiveMasterDetail({
     super.key,
@@ -49,12 +51,13 @@ class ResponsiveMasterDetail extends StatefulWidget {
   final Widget? placeholder;
 
   /// Opens [detail] as its own page, in place: the window stopped splitting
-  /// with it open beside the list. The caller runs [open] with `inPlace`.
+  /// with it beside the list, whether the person chose it or the split
+  /// showed it first. The caller runs [open] with `inPlace`.
   final VoidCallback? onCollapse;
 
   /// Whether the person opened [detail], rather than the split showing a
-  /// first item so its pane is never empty. Only an opened item carries on
-  /// as its own page when the split collapses.
+  /// first item so its pane is never empty. An item shown first carries on
+  /// as its own page only when it is on screen as the split collapses.
   final bool opened;
 
   /// The smallest window width that splits.
@@ -139,7 +142,9 @@ class _ResponsiveMasterDetailState extends State<ResponsiveMasterDetail> {
     if (split) {
       _owesPage = false;
     } else if (_wasSplit == true) {
-      _owesPage = true;
+      // What is on screen beside the list carries on, whoever put it there;
+      // out of view, only what the person opened.
+      _owesPage = _inView || widget.opened;
     }
     _wasSplit = split;
     _handOver();
@@ -157,21 +162,26 @@ class _ResponsiveMasterDetailState extends State<ResponsiveMasterDetail> {
     super.dispose();
   }
 
+  /// Whether the list is on screen: not a tab kept behind another, not a
+  /// page covered by another.
+  bool get _inView =>
+      Visibility.of(context) &&
+      TickerMode.valuesOf(context).enabled &&
+      ModalRoute.of(context)?.isCurrent != false;
+
   /// Pushes the open item's own page if the collapsed split still owes it
   /// one and the list is in view. Runs whenever the window, the list's
   /// place on screen or the item changes.
   void _handOver() {
     if (!_owesPage || _collapsing) return;
     final collapse = widget.onCollapse;
-    if (collapse == null || widget.detail == null || !widget.opened) {
-      // Nothing was opened, or it has been closed since.
+    if (collapse == null || widget.detail == null) {
+      // The pane was empty, or its item has gone since.
       _owesPage = false;
       return;
     }
-    // Only for the page in view: not a tab kept behind another, not a page
-    // covered by another. It stays owed until then.
-    if (!TickerMode.valuesOf(context).enabled) return;
-    if (ModalRoute.of(context)?.isCurrent == false) return;
+    // Only for the page in view. It stays owed until then.
+    if (!_inView) return;
     _owesPage = false;
     _collapsing = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -179,7 +189,7 @@ class _ResponsiveMasterDetailState extends State<ResponsiveMasterDetail> {
       if (!mounted || ResponsiveMasterDetail.isSplit(context)) return;
       // The item changed or closed in the frame between.
       final collapse = widget.onCollapse;
-      if (collapse == null || widget.detail == null || !widget.opened) return;
+      if (collapse == null || widget.detail == null) return;
       collapse();
     });
   }

@@ -113,13 +113,17 @@ class IssuedPage extends StatelessWidget implements LocalisationConsumer {
                 ),
               ),
         opened: comparing || (detail != null && detail.id == state.selectedId),
-        // Folded with a note or the comparison open: it carries on as its
-        // own page.
+        // Folded with a note or the comparison beside the list: it carries
+        // on as its own page, the note chosen first so its row stays marked
+        // until the person is back.
         onCollapse: comparing
             ? () => _compare(context, inPlace: true)
             : detail == null
             ? null
-            : () => _open(context, detail, inPlace: true),
+            : () {
+                context.read<IssuedBloc>().add(IssuedNoteSelected(detail.id));
+                _open(context, detail, inPlace: true);
+              },
       );
     },
   );
