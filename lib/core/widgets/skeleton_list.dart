@@ -11,7 +11,8 @@ class SkeletonList extends StatelessWidget {
     required this.children,
   });
 
-  /// Padding below the bars; the bars' own height is added on top.
+  /// Padding inside the bars and the window's side insets, which are added
+  /// on top.
   final EdgeInsets padding;
   final List<Widget> children;
 
@@ -26,10 +27,7 @@ class SkeletonList extends StatelessWidget {
         removeBottom: true,
         child: ListView(
           physics: const NeverScrollableScrollPhysics(),
-          padding: padding.copyWith(
-            top: padding.top + insets.top,
-            bottom: padding.bottom + insets.bottom,
-          ),
+          padding: padding + insets,
           children: children,
         ),
       ),

@@ -217,8 +217,8 @@ class _ShellPageState extends State<ShellPage> {
         // Home and Offerings show the offerings as they arrive, each in
         // its own way; the other tabs wait for their fetch.
         //
-        // The Duo's strip is Home's to draw, as long as Home is the tab on
-        // screen; the other tabs keep out of it and leave it the bar's blue.
+        // Home carries its band under the Duo's strip, as long as it is the
+        // tab on screen; the tabs with nothing to draw there keep out of it.
         children: [
           HomePage(onScreen: tab == ShellTab.home),
           const DuoStripInset(
@@ -236,12 +236,12 @@ class _ShellPageState extends State<ShellPage> {
               child: IssuedPage(),
             ),
           ),
-          const DuoStripInset(
-            child: PageLoader<EducationBloc, EducationState>(
-              skeleton: EducationSkeleton(),
-              load: requestEducation,
-              child: EducationPage(),
-            ),
+          // Education keeps its own content out of the strip, so a family's
+          // sideways row of articles can run under it.
+          const PageLoader<EducationBloc, EducationState>(
+            skeleton: EducationSkeleton(),
+            load: requestEducation,
+            child: EducationPage(),
           ),
         ],
       ),

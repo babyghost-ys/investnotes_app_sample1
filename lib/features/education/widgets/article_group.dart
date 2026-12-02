@@ -7,10 +7,12 @@ import 'package:investnotes_app_sample1/core/widgets/payoff_glyph.dart';
 import 'package:investnotes_app_sample1/domain/models/article.dart';
 import 'package:investnotes_app_sample1/domain/models/note_enums.dart';
 import 'package:investnotes_app_sample1/features/education/widgets/article_card.dart';
+import 'package:investnotes_app_sample1/features/education/widgets/article_strip.dart';
 import 'package:investnotes_app_sample1/features/home/widgets/type_tile.dart';
 
 /// One family's articles: its payoff and code, then its articles in a grid
-/// whose cards in a row share one height.
+/// whose cards in a row share one height. A family with more articles than
+/// one row holds shows them in a row that scrolls sideways instead.
 class ArticleGroup extends StatelessWidget {
   const ArticleGroup({
     super.key,
@@ -19,6 +21,7 @@ class ArticleGroup extends StatelessWidget {
     required this.words,
     required this.general,
     required this.onOpen,
+    this.margin = EdgeInsets.zero,
   });
 
   final NoteType type;
@@ -27,7 +30,14 @@ class ArticleGroup extends StatelessWidget {
   final GeneralLocale general;
   final void Function(Article) onOpen;
 
+  /// The page's side margins. The heading and the grid keep inside them; a
+  /// sideways row scrolls under them, to the window's edges.
+  final EdgeInsets margin;
+
   static const _gap = 12.0;
+
+  /// Two columns on a phone, three once the content is wide.
+  static int _columns(double content) => content >= 900 ? 3 : 2;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -38,7 +48,7 @@ class ArticleGroup extends StatelessWidget {
         label: type.title(general),
         excludeSemantics: true,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 12) + margin,
           child: Row(
             children: [
               PayoffGlyph(
@@ -64,45 +74,64 @@ class ArticleGroup extends StatelessWidget {
       ),
       LayoutBuilder(
         builder: (context, box) {
-          // Two columns on a phone, three once the window is wide.
-          final columns = box.maxWidth >= 900 ? 3 : 2;
-          final column = (box.maxWidth - _gap * (columns - 1)) / columns;
-          return Column(
-            children: [
-              for (var i = 0; i < articles.length; i += columns)
-                () {
-                  final row = articles.skip(i).take(columns).toList();
-                  // A short row's cards widen to fill it; their controls
-                  // keep one column's width, aligned with the rows above.
-                  final pill = row.length < columns
-                      ? column - ArticleCard.padding * 2
-                      : null;
-                  return Padding(
-                    padding: EdgeInsets.only(top: i == 0 ? 0 : _gap),
-                    child: IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final (j, a) in row.indexed) ...[
-                            if (j > 0) const SizedBox(width: _gap),
-                            Expanded(
-                              child: ArticleCard(
-                                article: a,
-                                words: words,
-                                pillWidth: pill,
-                                onOpen: () => onOpen(a),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  );
-                }(),
-            ],
-          );
+          final content = box.maxWidth - margin.horizontal;
+          final columns = _columns(content);
+          if (articles.length > columns) {
+            return ArticleStrip(
+              // Each family's row keeps its own place.
+              key: PageStorageKey('articles-${type.name}'),
+              articles: articles,
+              words: words,
+              onOpen: onOpen,
+              columns: columns,
+              margin: margin,
+              gap: _gap,
+            );
+          }
+          final column = (content - _gap * (columns - 1)) / columns;
+          return _grid(columns, column);
         },
       ),
     ],
   );
+
+  Widget _grid(int columns, double column) {
+    return Padding(
+      padding: margin,
+      child: Column(
+        children: [
+          for (var i = 0; i < articles.length; i += columns)
+            () {
+              final row = articles.skip(i).take(columns).toList();
+              // A short row's cards widen to fill it; their controls
+              // keep one column's width, aligned with the rows above.
+              final pill = row.length < columns
+                  ? column - ArticleCard.padding * 2
+                  : null;
+              return Padding(
+                padding: EdgeInsets.only(top: i == 0 ? 0 : _gap),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (j, a) in row.indexed) ...[
+                        if (j > 0) const SizedBox(width: _gap),
+                        Expanded(
+                          child: ArticleCard(
+                            article: a,
+                            words: words,
+                            pillWidth: pill,
+                            onOpen: () => onOpen(a),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            }(),
+        ],
+      ),
+    );
+  }
 }
