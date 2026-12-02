@@ -22,7 +22,7 @@ final class NativeNavigationController: UINavigationController, UINavigationCont
     private weak var backdropContent: NativeNavigationContent?
     private weak var backdropContainer: UIView?
     var requestedBack: (() -> Void)?
-    var willShowRoute: ((UIViewController) -> Void)?
+    var willShowRoute: ((UIViewController, Bool) -> Void)?
     var completedNavigation: ((UINavigationController, UIViewController) -> Void)?
     private(set) var transitioningBetweenRoutes = false
     var usesManagedRoutes = false {
@@ -52,6 +52,7 @@ final class NativeNavigationController: UINavigationController, UINavigationCont
                                      with coordinator: UIViewControllerTransitionCoordinator) {
         // Before super forwards the turn to the page's Flutter controller,
         // and before UIKit lays the new size out with animation.
+        NativeNavigationHost.installed?.holdDetail(for: size)
         NativeNavigationHost.installed?.pageTurnHold.hold(coordinator: coordinator)
         super.viewWillTransition(to: size, with: coordinator)
     }
@@ -199,7 +200,7 @@ final class NativeNavigationController: UINavigationController, UINavigationCont
                               willShow viewController: UIViewController, animated: Bool) {
         guard usesManagedRoutes else { return }
         transitioningBetweenRoutes = true
-        willShowRoute?(viewController)
+        willShowRoute?(viewController, animated)
         let hidesBar = (viewController as? NativeNavigationContent)?.hidesNativeNavigationBar ?? false
         // UIKit rounds its transition cards. The surface exposed behind a
         // custom-header root must use that page's colors, not system white.

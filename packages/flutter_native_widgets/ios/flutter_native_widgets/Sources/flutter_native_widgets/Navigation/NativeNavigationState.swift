@@ -25,6 +25,10 @@ final class PendingNativePush {
     let parentIdentifier: String
     weak var incomingPage: NativeNavigationPage?
     var shownCompletion: FlutterResult?
+    /// What Dart sent with `routeShown` while it waited in [shownCompletion]
+    /// for the page's native bar: whether the page slides in or appears in
+    /// place goes with it.
+    var shownArguments: [String: Any]?
     var preparationCompletion: FlutterResult?
     weak var sourceSearch: UISearchController?
     var waitingForTransition = false

@@ -28,6 +28,7 @@ private final class SearchTabsController: UITabBarController {
         // Hold the page before the tab controller forwards the transition to
         // its children. Non-tabbed pages retain the navigation controller hook.
         if let host = NativeNavigationHost.installed, host.tabs === self {
+            host.holdDetail(for: size)
             host.pageTurnHold.hold(coordinator: coordinator)
         }
         super.viewWillTransition(to: size, with: coordinator)

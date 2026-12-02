@@ -52,6 +52,12 @@ final class NativeNavigationHost {
     var measuringRestoredPage = false
     var synchronizingNativeStack = false
     var pushCompletion: FlutterResult?
+    /// Where the detail pane of the split on screen begins, and the window
+    /// sizes that split, as Dart reports them while a collapse would hand
+    /// the detail to its own page; nil otherwise. See [holdDetail].
+    var splitDetail: (x: CGFloat, minWidth: CGFloat, minShortestSide: CGFloat)?
+    weak var detailHolder: NativeNavigationContent?
+    var detailRelease: DispatchWorkItem?
     var popCompletion: FlutterResult?
     var deferredTabSelection: (NativeNavigationContent, UINavigationController?, UINavigationController?)?
     var selectionAfterReturnToRoot: (() -> Void)?
@@ -185,6 +191,15 @@ final class NativeNavigationHost {
             case "dismissDrawer":
                 host.drawer?.dismiss(selection: nil)
                 result(nil)
+            case "setSplitDetail":
+                if let x = args["x"] as? Double, let minWidth = args["minWidth"] as? Double,
+                   let minShortestSide = args["minShortestSide"] as? Double {
+                    host.splitDetail = (CGFloat(x), CGFloat(minWidth), CGFloat(minShortestSide))
+                } else {
+                    host.splitDetail = nil
+                }
+                result(nil)
+            case "releaseDetail": host.releaseDetail(); result(nil)
             case "preparePush": host.prepareNativePush(args, result: result)
             case "preparePop": host.prepareNativePop(args); result(nil)
             case "syncStack": host.synchronizeNativeStack(args, result: result)
@@ -380,13 +395,18 @@ final class NativeNavigationHost {
                 page = next
                 if let completion = pendingPush.shownCompletion {
                     pendingPush.shownCompletion = nil
-                    let identifier = pendingPush.identifier
+                    // As Dart asked for it: a page that appears in place (a
+                    // split collapsing onto its detail) must not slide in
+                    // because its bar arrived after its first frames.
+                    var arguments = pendingPush.shownArguments ?? [:]
+                    arguments["routeId"] = pendingPush.identifier
+                    pendingPush.shownArguments = nil
                     DispatchQueue.main.async { [weak self, weak pendingPush] in
                         guard let self, let pendingPush, self.pendingPush === pendingPush else {
                             completion(false)
                             return
                         }
-                        self.showNativeRoute(["routeId": identifier], result: completion)
+                        self.showNativeRoute(arguments, result: completion)
                     }
                 }
             }

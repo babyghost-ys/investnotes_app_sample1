@@ -42,6 +42,44 @@ abstract final class NativeNavigator {
     Navigator.of(context).pop();
   }
 
+  /// Tells UIKit where the detail pane of the split on screen begins, while
+  /// a window too small to split would hand that detail to its own page (a
+  /// [NativePage] that is not [NativePage.animated]).
+  ///
+  /// When the window then stops splitting (a Duo folding), UIKit keeps a
+  /// picture of the pane on screen until the page is shown, so the screen
+  /// goes from the split to the detail and never by way of the list, which
+  /// Flutter has to draw for a moment in between. [x] is the pane's leading
+  /// edge in the window; a window splits from [minWidth] wide and
+  /// [minShortestSide] on its shorter side. Null [x] says no detail would
+  /// be handed over. [owner] is the split reporting: one that clears does
+  /// not undo what another has since set.
+  static void setSplitDetail(
+    BuildContext context,
+    Object owner, {
+    required double? x,
+    double minWidth = 0,
+    double minShortestSide = 0,
+  }) {
+    if (NativeStyle.of(context) != NativeStyle.native) return;
+    _NativeNavigation.instance.setSplitDetail(
+      owner,
+      x: x,
+      minWidth: minWidth,
+      minShortestSide: minShortestSide,
+    );
+  }
+
+  /// [owner] no longer shows a split whose detail would be handed over; for
+  /// where there is no context to ask, such as `dispose`.
+  static void clearSplitDetail(Object owner) => _NativeNavigation.instance
+      .setSplitDetail(owner, x: null, minWidth: 0, minShortestSide: 0);
+
+  /// Takes the picture kept for [setSplitDetail] away, when the page it was
+  /// kept for is not coming after all.
+  static void releaseSplitDetail() =>
+      _NativeNavigation.instance.releaseSplitDetail();
+
   /// Pushes [builder] and returns the value supplied to [Navigator.pop].
   ///
   /// A cancelled UIKit back swipe leaves the Flutter route and its state intact.
@@ -265,6 +303,39 @@ final class _NativeNavigation {
     // The result stays pending for this page's lifetime; release preparation
     // before awaiting it, so a detail can push its own next page.
     return navigator.push<T>(route);
+  }
+
+  Object? _splitDetailOwner;
+  double? _splitDetailX;
+
+  void setSplitDetail(
+    Object owner, {
+    required double? x,
+    required double minWidth,
+    required double minShortestSide,
+  }) {
+    if (x == null) {
+      if (!identical(_splitDetailOwner, owner)) return;
+      _splitDetailOwner = null;
+    } else {
+      if (identical(_splitDetailOwner, owner) && _splitDetailX == x) return;
+      _splitDetailOwner = owner;
+    }
+    _splitDetailX = x;
+    _send('setSplitDetail', {
+      'x': x,
+      'minWidth': minWidth,
+      'minShortestSide': minShortestSide,
+    });
+  }
+
+  void releaseSplitDetail() => _send('releaseDetail', const {});
+
+  /// For calls nothing waits on, where no native side may be listening.
+  void _send(String method, Map<String, Object?> arguments) {
+    unawaited(
+      _channel.invokeMethod<void>(method, arguments).catchError((Object _) {}),
+    );
   }
 
   /// Registers a declarative page with its navigator's native stack. The

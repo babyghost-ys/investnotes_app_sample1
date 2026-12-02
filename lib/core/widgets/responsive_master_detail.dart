@@ -1,6 +1,7 @@
 import 'dart:ui' show DisplayFeatureType;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_native_widgets/flutter_native_widgets.dart';
 
 import 'package:investnotes_app_sample1/core/theme/keel_colors.dart';
 import 'package:investnotes_app_sample1/core/widgets/detail_storage.dart';
@@ -141,6 +142,8 @@ class _ResponsiveMasterDetailState extends State<ResponsiveMasterDetail> {
     final split = ResponsiveMasterDetail.isSplit(context);
     if (split) {
       _owesPage = false;
+      // Split again before the item's own page came: nothing to wait for.
+      if (_wasSplit == false) NativeNavigator.releaseSplitDetail();
     } else if (_wasSplit == true) {
       // What is on screen beside the list carries on, whoever put it there;
       // out of view, only what the person opened.
@@ -158,6 +161,7 @@ class _ResponsiveMasterDetailState extends State<ResponsiveMasterDetail> {
 
   @override
   void dispose() {
+    NativeNavigator.clearSplitDetail(this);
     _detailKeys.keys.forEach(DetailStorage.forget);
     super.dispose();
   }
@@ -189,20 +193,49 @@ class _ResponsiveMasterDetailState extends State<ResponsiveMasterDetail> {
       if (!mounted || ResponsiveMasterDetail.isSplit(context)) return;
       // The item changed or closed in the frame between.
       final collapse = widget.onCollapse;
-      if (collapse == null || widget.detail == null) return;
+      if (collapse == null || widget.detail == null) {
+        NativeNavigator.releaseSplitDetail();
+        return;
+      }
       collapse();
+    });
+  }
+
+  /// Tells the native side where the item's pane begins while a collapse
+  /// would hand the item to its own page, so the item stays on screen from
+  /// the split to that page (see [NativeNavigator.setSplitDetail]); null
+  /// [paneLeft] while it would not.
+  void _reportPane(double? paneLeft) {
+    if (paneLeft == null) {
+      NativeNavigator.setSplitDetail(context, this, x: null);
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final box = context.findRenderObject();
+      if (box is! RenderBox || !box.hasSize) return;
+      NativeNavigator.setSplitDetail(
+        context,
+        this,
+        x: box.localToGlobal(Offset.zero).dx + paneLeft,
+        minWidth: ResponsiveMasterDetail.minSplitWidth,
+        minShortestSide: ResponsiveMasterDetail.minSplitShortestSide,
+      );
     });
   }
 
   @override
   Widget build(BuildContext context) {
     if (!ResponsiveMasterDetail.isSplit(context)) {
+      _reportPane(null);
       return master ?? const SizedBox.shrink();
     }
     final shown = detail;
+    final handsOver = shown != null && widget.onCollapse != null && _inView;
     return LayoutBuilder(
       builder: (context, constraints) {
         final split = _split(context, constraints.maxWidth);
+        _reportPane(handsOver ? split.masterWidth + split.gap : null);
         final media = MediaQuery.of(context);
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,

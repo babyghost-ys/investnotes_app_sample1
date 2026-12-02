@@ -27,9 +27,9 @@ extension NativeNavigationHost {
             navigation.completedNavigation = { [weak self] navigation, controller in
                 self?.completedNativeNavigation(navigation, controller: controller)
             }
-            navigation.willShowRoute = { [weak self, weak navigation] controller in
+            navigation.willShowRoute = { [weak self, weak navigation] controller, animated in
                 guard let navigation else { return }
-                self?.updateTabBar(for: controller, in: navigation)
+                self?.updateTabBar(for: controller, in: navigation, animated: animated)
             }
         }
         guard managedNavigation === navigation, managedRoutes.last?.identifier == parent else { result(false); return }
@@ -88,6 +88,29 @@ extension NativeNavigationHost {
         return true
     }
 
+    /// The window is about to take [size]. If that collapses a split whose
+    /// detail goes on as its own page, keeps the detail on screen until that
+    /// page is shown (see [NativeNavigationContent.holdDetail]), or
+    /// [releaseDetail]; never longer than a moment, so a page that does not
+    /// come cannot leave the screen covered. Call before UIKit resizes.
+    func holdDetail(for size: CGSize) {
+        guard let split = splitDetail,
+              size.width < split.minWidth || min(size.width, size.height) < split.minShortestSide,
+              detailHolder == nil else { return }
+        content.holdDetail(fromX: split.x)
+        detailHolder = content
+        let work = DispatchWorkItem { [weak self] in self?.releaseDetail() }
+        detailRelease = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: work)
+    }
+
+    func releaseDetail() {
+        detailRelease?.cancel()
+        detailRelease = nil
+        detailHolder?.releaseDetail()
+        detailHolder = nil
+    }
+
     func prepareNativePop(_ args: [String: Any]) {
         guard !preparingPop, managedRoutes.count > 1,
               args["routeId"] as? String == managedRoutes.last?.identifier else { return }
@@ -138,6 +161,7 @@ extension NativeNavigationHost {
             let incomingPage = pending.incomingPage
             guard incomingPage != nil || args["expectsNativePage"] as? Bool == false else {
                 pending.shownCompletion = result
+                pending.shownArguments = args
                 return
             }
             let previous = content
@@ -171,8 +195,16 @@ extension NativeNavigationHost {
             if let incomingPage { remember(incomingPage); configure(incomingPage) }
             next.prepareSearchTransitionGlass()
             pushCompletion = result
-            // A page taking over content already on screen appears in place.
-            navigation.pushViewController(next, animated: args["animated"] as? Bool ?? true)
+            // A page taking over content already on screen appears in place:
+            // nothing of it moves, even when it arrives while a turn (a Duo
+            // folding) is still animating the window around it.
+            if args["animated"] as? Bool ?? true {
+                navigation.pushViewController(next, animated: true)
+            } else {
+                UIView.performWithoutAnimation {
+                    navigation.pushViewController(next, animated: false)
+                }
+            }
             scheduleLayout()
             return
         }
@@ -209,6 +241,9 @@ extension NativeNavigationHost {
         if index == managedRoutes.count - 1 {
             if let completion = pushCompletion {
                 pushCompletion = nil
+                // The pushed page is on screen: a detail held for it has
+                // done its work.
+                releaseDetail()
                 content.finishSearchTransitionGlass()
                 // UIKit can report the outgoing expanded-title inset while
                 // animating. It is not the destination's resting geometry.
@@ -273,8 +308,11 @@ extension NativeNavigationHost {
     }
 
     /// Hides Duo's vertical tab bar for pushed routes and shows it for the
-    /// root, without UIKit's hidesBottomBarWhenPushed morph.
-    func updateTabBar(for controller: UIViewController, in navigation: UINavigationController) {
+    /// root, without UIKit's hidesBottomBarWhenPushed morph. It fades with
+    /// a page that slides; with a page that appears or leaves in place (a
+    /// split collapsing or widening), it changes at once, as the page does.
+    func updateTabBar(for controller: UIViewController, in navigation: UINavigationController,
+                      animated: Bool) {
         guard #available(iOS 18.0, *), let tabs else { return }
         guard verticalTabs else {
             // A posture change can leave the regular layout in charge mid-stack,
@@ -290,10 +328,10 @@ extension NativeNavigationHost {
         }
         let hidden = controller !== managedRoutes.first?.content && (managedRoutes.last?.backButtonVisible ?? true)
         guard tabs.isTabBarHidden != hidden else { return }
-        tabs.setTabBarHidden(hidden, animated: true)
+        tabs.setTabBarHidden(hidden, animated: animated)
         navigation.transitionCoordinator?.animate(alongsideTransition: nil) { [weak tabs] context in
             guard context.isCancelled else { return }
-            tabs?.setTabBarHidden(!hidden, animated: true)
+            tabs?.setTabBarHidden(!hidden, animated: animated)
         }
     }
 }

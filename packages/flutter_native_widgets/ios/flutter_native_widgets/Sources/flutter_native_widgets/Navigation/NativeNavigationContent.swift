@@ -74,6 +74,7 @@ final class NativeNavigationContent: UIViewController {
     private var forwardingAppearance = false
     private var forwardingDisappearance = false
     private var retainedContent: UIView?
+    private var heldDetail: UIView?
     private var searchTransitionGlass: UIVisualEffectView?
 
     // During an iOS 26+ push UIKit portals the search text, but installs the
@@ -290,6 +291,7 @@ final class NativeNavigationContent: UIViewController {
         snapshot.accessibilityElementsHidden = true
         backingScroll.viewport.addSubview(snapshot)
         retainedContent = snapshot
+        keepHeldDetailInFront()
     }
     func revealRenderedContent() {
         retainedContent?.removeFromSuperview()
@@ -297,6 +299,66 @@ final class NativeNavigationContent: UIViewController {
     }
     func keepRetainedContentInFront() {
         if let retainedContent { backingScroll.viewport.bringSubviewToFront(retainedContent) }
+        keepHeldDetailInFront()
+    }
+    /// Keeps a split's detail pane on screen while the split collapses onto
+    /// that detail's own page (a Duo folding).
+    ///
+    /// Until the page is pushed, Flutter shows other things here: first its
+    /// old frame cut to the new window, which is mostly the list, then the
+    /// list alone, drawn for the picture UIKit goes back to. A picture of
+    /// the pane, from [x] to the trailing edge of the frame on screen now,
+    /// lies over all of that at the leading edge, where the page will put
+    /// the same content, on the page's colour where the pane was narrower
+    /// than the page. Over the retained picture, under UIKit's bars, and
+    /// within the safe area's sides, so a vertical bar's strip stays clear.
+    func holdDetail(fromX x: CGFloat) {
+        guard heldDetail == nil, let flutter else { return }
+        let source = flutter.view.bounds
+        let region = CGRect(x: x, y: 0, width: source.width - x, height: source.height)
+        guard x > 0, region.width > 0,
+              let picture = flutter.view.resizableSnapshotView(
+                from: region, afterScreenUpdates: false, withCapInsets: .zero) else { return }
+        let viewport = backingScroll.viewport
+        let cover = UIView()
+        cover.backgroundColor = backingScroll.backgroundColor
+        cover.clipsToBounds = true
+        cover.isUserInteractionEnabled = true
+        cover.accessibilityElementsHidden = true
+        cover.translatesAutoresizingMaskIntoConstraints = false
+        picture.frame = CGRect(origin: .zero, size: region.size)
+        picture.autoresizingMask = []
+        cover.addSubview(picture)
+        viewport.addSubview(cover)
+        NSLayoutConstraint.activate([
+            cover.topAnchor.constraint(equalTo: viewport.topAnchor),
+            cover.bottomAnchor.constraint(equalTo: viewport.bottomAnchor),
+            cover.leadingAnchor.constraint(equalTo: viewport.safeAreaLayoutGuide.leadingAnchor),
+            cover.trailingAnchor.constraint(equalTo: viewport.safeAreaLayoutGuide.trailingAnchor),
+        ])
+        // In place now, in the window as it still is, and without animation.
+        // This runs as a turn begins: left to the turn's own layout, the
+        // cover would grow from nothing with the turn's animations, and those
+        // are held at their start for the first half of the turn (see
+        // [TurnHold]). The cover was then no size at all through that half,
+        // which showed Flutter's old frame cut to the new window, the list,
+        // and only afterwards the detail.
+        UIView.performWithoutAnimation {
+            let insets = viewport.safeAreaInsets
+            cover.frame = CGRect(x: insets.left, y: 0,
+                                 width: max(0, viewport.bounds.width - insets.left - insets.right),
+                                 height: viewport.bounds.height)
+            viewport.layoutIfNeeded()
+            cover.layer.removeAllAnimations()
+        }
+        heldDetail = cover
+    }
+    func releaseDetail() {
+        heldDetail?.removeFromSuperview()
+        heldDetail = nil
+    }
+    private func keepHeldDetailInFront() {
+        if let heldDetail { backingScroll.viewport.bringSubviewToFront(heldDetail) }
     }
     func setLargeTitleColor(_ color: UIColor?) {
         if backingScroll.largeTitleColor != color { backingScroll.largeTitleColor = color }
