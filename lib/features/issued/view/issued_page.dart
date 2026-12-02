@@ -25,6 +25,9 @@ import 'package:investnotes_app_sample1/features/product/widgets/product_scope.d
 class IssuedPage extends StatelessWidget implements LocalisationConsumer {
   const IssuedPage({super.key});
 
+  /// Names the comparison beside the list, and on its own page.
+  static const compareKey = ValueKey('compare');
+
   Future<void> _filter(BuildContext context, IssuedState state) async {
     final bloc = context.read<IssuedBloc>();
     final result = await showIssuedFilter(
@@ -94,7 +97,7 @@ class IssuedPage extends StatelessWidget implements LocalisationConsumer {
             // The ticked notes side by side, following the ticks in the
             // list beside them.
             ? ColoredBox(
-                key: const ValueKey('compare'),
+                key: compareKey,
                 color: KeelColors.page.of(context),
                 child: CompareView(onOpen: (note) => _open(context, note)),
               )

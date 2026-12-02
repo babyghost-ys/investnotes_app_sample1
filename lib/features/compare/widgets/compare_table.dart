@@ -189,6 +189,9 @@ class _CompareTableState extends State<CompareTable> {
                           ),
                         )
                       : SingleChildScrollView(
+                          // Kept as the table moves between the pane and
+                          // its own page (a Duo folding or unfolding).
+                          key: const PageStorageKey('compare'),
                           padding: EdgeInsets.only(bottom: insets.bottom + 24),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,

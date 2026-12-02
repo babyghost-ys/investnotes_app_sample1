@@ -97,6 +97,12 @@ final class VerticalBarEdgeStreamHandler: NSObject, FlutterStreamHandler {
             "regions": view.map(Self.occlusions) ?? [],
             "width": Double(view?.bounds.width ?? 0),
             "height": Double(view?.bounds.height ?? 0),
+            // The band is measured inside the safe area, which can settle a
+            // layout pass after the size does (a fold, a pane move).
+            "safeArea": view.map {
+                [Double($0.safeAreaInsets.top), Double($0.safeAreaInsets.left),
+                 Double($0.safeAreaInsets.bottom), Double($0.safeAreaInsets.right)]
+            } ?? [],
         ]
         guard lastSent == nil || !payload.isEqual(lastSent!) else { return }
         lastSent = payload

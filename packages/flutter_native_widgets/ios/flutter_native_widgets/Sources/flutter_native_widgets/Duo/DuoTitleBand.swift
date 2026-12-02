@@ -3,9 +3,9 @@ import UIKit
 
 /// Measures where UIKit lays out a navigation bar's title for this window, so
 /// the Flutter-drawn iPhone Duo title band follows the system instead of
-/// assumed sizes. A hidden navigation controller is laid out under the app's
-/// view controller, which gives it the window's traits (the vertical bar edge
-/// among them), then removed again. Nothing is shown on screen.
+/// assumed sizes. A hidden navigation controller is laid out in the page's
+/// window, which gives it the window's traits (the vertical bar edge among
+/// them) and safe area, then removed again. Nothing is shown on screen.
 final class DuoTitleBand {
     /// The page's view controller, whose window the band belongs to.
     private let hostProvider: () -> UIViewController?
@@ -64,11 +64,15 @@ final class DuoTitleBand {
         navigation.view.isHidden = true
         navigation.view.isUserInteractionEnabled = false
         navigation.view.accessibilityElementsHidden = true
-        navigation.view.frame = host.view.bounds
-
-        host.addChild(navigation)
-        host.view.insertSubview(navigation.view, at: 0)
-        navigation.didMove(toParent: host)
+        // Laid out in the window itself, as the page's own navigation
+        // controller is, and under no view controller. Under the page's
+        // controller it would sit inside that controller's bars and safe
+        // area and report a band of another height (68 points for the
+        // folded cover's 82); and a navigation controller, which the window's
+        // root can be, takes any child it is given as a page of its stack.
+        guard let window = host.view.window else { return nil }
+        navigation.view.frame = window.bounds
+        window.insertSubview(navigation.view, at: 0)
         navigation.view.setNeedsLayout()
         navigation.view.layoutIfNeeded()
 
@@ -78,9 +82,7 @@ final class DuoTitleBand {
         let label = Self.titleLabel(in: navigation.view, text: marker)
         let title = label.map { $0.convert($0.bounds, to: host.view) }
 
-        navigation.willMove(toParent: nil)
         navigation.view.removeFromSuperview()
-        navigation.removeFromParent()
         guard let title, let font = label?.font, contentTop > 0 else { return nil }
         return (contentTop, title, font)
     }

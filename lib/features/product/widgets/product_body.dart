@@ -17,15 +17,34 @@ import 'package:investnotes_app_sample1/features/product/widgets/value_section.d
 /// A note's content: its name, then a strip of sections that stays in
 /// reach as the page scrolls, then the chosen section. Fills a pushed page
 /// on its own, or the detail pane beside a list.
+///
+/// The section showing and where the page was scrolled are saved in
+/// [PageStorage], so a note keeps its place when it moves between the pane
+/// and its own page (an iPhone Duo folding or unfolding; `DetailStorage`).
 class ProductBody extends StatelessWidget {
   const ProductBody({super.key, required this.product});
 
   final Product product;
 
+  static const _sectionSlot = 'product.section';
+
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => ProductBloc(),
-    child: _ProductBodyView(product: product),
+    create: (context) {
+      final saved = PageStorage.maybeOf(context)
+          ?.readState(context, identifier: _sectionSlot);
+      return ProductBloc(
+        section: saved is ProductSection && product.sections.contains(saved)
+            ? saved
+            : ProductSection.overview,
+      );
+    },
+    child: BlocListener<ProductBloc, ProductState>(
+      listener: (context, state) =>
+          PageStorage.maybeOf(context)
+              ?.writeState(context, state.section, identifier: _sectionSlot),
+      child: _ProductBodyView(product: product),
+    ),
   );
 }
 
@@ -86,6 +105,7 @@ class _ProductBodyViewState extends State<_ProductBodyView> {
         removeTop: true,
         removeBottom: true,
         child: CustomScrollView(
+          key: const PageStorageKey('product'),
           controller: _scroll,
           clipBehavior: Clip.none,
           slivers: [

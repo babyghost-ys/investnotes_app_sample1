@@ -15,6 +15,7 @@ import 'package:investnotes_app_sample1/domain/models/note_enums.dart';
 import 'package:investnotes_app_sample1/features/compare/view/compare_page.dart';
 import 'package:investnotes_app_sample1/features/downloads/view/downloads_page.dart';
 import 'package:investnotes_app_sample1/features/finder/view/finder_page.dart';
+import 'package:investnotes_app_sample1/features/issued/view/issued_page.dart';
 import 'package:investnotes_app_sample1/features/finder/view/finder_results_page.dart';
 import 'package:investnotes_app_sample1/features/offerings/bloc/offerings_bloc.dart';
 import 'package:investnotes_app_sample1/features/finder/widgets/finder_results_skeleton.dart';
@@ -63,6 +64,7 @@ GoRouter keelRouter() => GoRouter(
                   ? const ComparePage()
                   : SplitDetailPage(
                       onSplit: opening.select,
+                      storageKey: IssuedPage.compareKey,
                       child: const ComparePage(),
                     ),
             );
@@ -208,8 +210,9 @@ NativePage<void> _productPage(GoRouterState state, {required bool isOffering}) {
   // Pushed on a single pane by a list that splits: the page hands over to
   // that split when the window widens.
   final opening = extra is SplitOpening ? extra : null;
+  final id = state.pathParameters['id']!;
   final page = ProductPage(
-    id: state.pathParameters['id']!,
+    id: id,
     isOffering: isOffering,
     type: opening?.type ?? extra as NoteType?,
   );
@@ -219,6 +222,11 @@ NativePage<void> _productPage(GoRouterState state, {required bool isOffering}) {
     animated: !(opening?.inPlace ?? false),
     child: opening == null
         ? page
-        : SplitDetailPage(onSplit: opening.select, child: page),
+        : SplitDetailPage(
+            onSplit: opening.select,
+            // As the lists key the note beside them.
+            storageKey: ValueKey(id),
+            child: page,
+          ),
   );
 }
